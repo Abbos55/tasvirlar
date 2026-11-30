@@ -1,320 +1,1579 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="uz">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Nutq signalini tahlil qilish</title>
+<title>Signal va Tasvirlarga Ishlov Berish | Abbosbek Odiljonov</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 <style>
-:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
---bg:#f4f6f8;--card:#fff;--tx:#14202b;--mut:#5d6b78;--bd:#d9e0e6;--ac:#0b5cad;--red:#d6372b;--ok:#17803f;--c1:#0b5cad;--c2:#e08a00;--c3:#7a3fb5}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#10161c;--card:#18212a;--tx:#e8eef3;--mut:#93a1ad;--bd:#2c3945;--ac:#5aa6f0;--red:#ff6a5c;--ok:#4cc27d;--c1:#5aa6f0;--c2:#f0a830;--c3:#b88af0}}
-:root[data-theme="dark"]{--bg:#10161c;--card:#18212a;--tx:#e8eef3;--mut:#93a1ad;--bd:#2c3945;--ac:#5aa6f0;--red:#ff6a5c;--ok:#4cc27d;--c1:#5aa6f0;--c2:#f0a830;--c3:#b88af0}
-html{scroll-padding-top:env(safe-area-inset-top,0px)}
-*,*::before,*::after{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-main{max-width:920px;margin:0 auto;padding:20px 16px 48px}
-h1{font-size:1.6rem;line-height:1.25;margin:8px 0 6px}
-h2{font-size:1.1rem;margin:28px 0 10px}
-h3{font-size:1rem;margin:0}
-p.lead{color:var(--mut);margin:0 0 6px;max-width:68ch}
-.card{background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:14px;margin-bottom:12px}
-.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0}
-button,.file{font:inherit;border:1px solid var(--bd);background:var(--card);color:var(--tx);padding:8px 14px;border-radius:8px;cursor:pointer}
-button.main{background:var(--ac);border-color:var(--ac);color:#fff}
-button.rec.on{background:var(--red);border-color:var(--red);color:#fff}
-button:focus-visible,.file:focus-within,input:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
-button:disabled{opacity:.45;cursor:not-allowed}
-.file input{position:absolute;opacity:0;width:1px;height:1px}
-.file{position:relative;display:inline-block}
-canvas{width:100%;height:auto;display:block;border-radius:6px;background:var(--bg)}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-@media (max-width:640px){.grid{grid-template-columns:1fr}}
-.st{color:var(--mut);font-size:.9rem;min-height:1.4em;margin:6px 0 0}
-.st.err{color:var(--red)}
-input[type=number]{font:inherit;width:84px;padding:7px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx)}
-.res{font-size:1.05rem;margin:8px 0 0}
-.res b{color:var(--ok)}
-.tw{overflow-x:auto}
-table{border-collapse:collapse;width:100%;min-width:520px}
-th,td{border:1px solid var(--bd);padding:7px 10px;text-align:left}
-th{background:var(--bg);font-weight:600}
-.lg{display:flex;gap:14px;flex-wrap:wrap;font-size:.9rem;color:var(--mut);margin-top:6px}
-.lg i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px}
-/* ---- dizayn ---- */
-body{background:#eef1f6}
-.hero{background:#12233f;color:#f2f5fa;padding:36px 16px 0}
-.hw{max-width:920px;margin:0 auto}
-.hero h1{font-family:"Bricolage Grotesque",system-ui,sans-serif;font-weight:800;font-size:clamp(1.9rem,6vw,3rem);line-height:1.1;letter-spacing:-.02em;margin:0 0 10px;color:#fff}
-.hero .sub{margin:0 0 20px;max-width:52ch;color:#b8c4d6;font-size:1.05rem}
-.hero svg{display:block;width:100%;height:72px}
-.wave{fill:none;stroke:#ffb23e;stroke-width:2.2;vector-effect:non-scaling-stroke;stroke-linecap:round}
-main{padding-top:8px}
-h2{font-family:"Bricolage Grotesque",system-ui,sans-serif;font-size:1.3rem;letter-spacing:-.01em;border-left:4px solid var(--ac);padding-left:10px;margin:30px 0 12px}
-.card{box-shadow:0 1px 2px rgba(10,30,60,.06)}
-#slots .card{border-left:5px solid var(--c1)}
-#slots .card:nth-child(2){border-left-color:var(--c2)}
-#slots .card:nth-child(3){border-left-color:var(--c3)}
-#slots .card:nth-child(4){border-left-color:#2aa876}
-select{font:inherit;padding:7px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx)}
-button{transition:filter .15s,transform .1s}
-button:hover:not(:disabled),.file:hover{filter:brightness(1.07)}
-button:active:not(:disabled){transform:translateY(1px)}
-button.main{font-weight:600;padding:9px 20px}
-button.rec{border-radius:999px;border-color:var(--red);color:var(--red)}
-button.rec.on{color:#fff}
-#res{border-left:4px solid var(--ok);padding-left:12px}
-tbody tr:nth-child(even){background:var(--bg)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) body{background:#0c1219}:root:not([data-theme="light"]) .hero{background:#0a1424}}
-/* ---- fon va qo‘shimcha ---- */
-:root[data-theme="dark"] body{background:#0c1219}
-:root[data-theme="dark"] .hero{background:#0a1424}
-.tools{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 16px}
-.tools button{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.28);color:#fff;padding:5px 12px;font-size:.9rem}
-.tools button[aria-pressed="true"]{background:#ffb23e;border-color:#ffb23e;color:#14202b}
-:root[data-bg="grad"][data-theme] body{background:linear-gradient(135deg,#0f2a4a 0%,#2a1a55 55%,#0f3b3f 100%) fixed;color:#eef3f9}
-:root[data-bg="grad"][data-theme] .card{background:rgba(20,32,52,.72);backdrop-filter:blur(6px)}
-:root[data-bg="grid"][data-theme] body{background:linear-gradient(var(--bd) 1px,transparent 1px) 0 0/28px 28px,linear-gradient(90deg,var(--bd) 1px,transparent 1px) 0 0/28px 28px,var(--bg)}
-.chips{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 0}
-.chips span{background:var(--bg);border:1px solid var(--bd);border-radius:999px;padding:3px 10px;font-size:.88rem}
-.chips b{font-weight:600}
+:root {
+  --bg: #f4f6fa;
+  --card: #ffffff;
+  --card-border: #e2e8f0;
+  --tx: #0f172a;
+  --tx-muted: #64748b;
+  --primary: #2563eb;
+  --primary-hover: #1d4ed8;
+  --primary-subtle: #eff6ff;
+  --accent: #8b5cf6;
+  --success: #10b981;
+  --warning: #f59e0b;
+  --danger: #ef4444;
+  --radius-lg: 16px;
+  --radius-md: 12px;
+  --radius-sm: 8px;
+  --shadow-sm: 0 1px 3px rgba(0,0,0,0.06);
+  --shadow-md: 0 4px 14px rgba(0,0,0,0.08);
+  --shadow-lg: 0 12px 30px rgba(0,0,0,0.12);
+  --font-heading: 'Bricolage Grotesque', system-ui, -apple-system, sans-serif;
+  --font-body: 'Inter', system-ui, -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+}
+
+[data-theme="dark"] {
+  --bg: #0b0f17;
+  --card: #131b26;
+  --card-border: #223042;
+  --tx: #f1f5f9;
+  --tx-muted: #94a3b8;
+  --primary: #3b82f6;
+  --primary-hover: #60a5fa;
+  --primary-subtle: #1e293b;
+  --shadow-sm: 0 1px 3px rgba(0,0,0,0.4);
+  --shadow-md: 0 4px 14px rgba(0,0,0,0.5);
+}
+
+[data-theme="grad"] {
+  --bg: #090d16;
+  --card: rgba(19, 27, 44, 0.85);
+  --card-border: rgba(99, 102, 241, 0.25);
+  --tx: #f8fafc;
+  --tx-muted: #94a3b8;
+  --primary: #6366f1;
+  --primary-hover: #818cf8;
+  --primary-subtle: rgba(99, 102, 241, 0.15);
+  --shadow-md: 0 8px 32px rgba(0,0,0,0.45);
+}
+
+[data-theme="katak"] {
+  --bg: #f8fafc;
+  --card: #ffffff;
+  --card-border: #cbd5e1;
+  --tx: #0f172a;
+  --tx-muted: #475569;
+  --primary: #0284c7;
+  --primary-hover: #0369a1;
+  --primary-subtle: #e0f2fe;
+  background-image: linear-gradient(#e2e8f0 1px, transparent 1px), linear-gradient(90deg, #e2e8f0 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  background-color: var(--bg);
+  color: var(--tx);
+  font-family: var(--font-body);
+  line-height: 1.55;
+  transition: background-color 0.3s ease, color 0.3s ease;
+  min-height: 100vh;
+}
+
+.container { max-width: 1200px; margin: 0 auto; padding: 0 20px; }
+
+/* Hero Header */
+.hero {
+  background: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #0f2b48 100%);
+  color: #ffffff;
+  padding: 48px 0 36px;
+  position: relative;
+  overflow: hidden;
+  border-bottom: 1px solid rgba(255,255,255,0.1);
+}
+.hero::before {
+  content: "";
+  position: absolute;
+  top: -50%;
+  right: -20%;
+  width: 500px;
+  height: 500px;
+  background: radial-gradient(circle, rgba(59, 130, 246, 0.25) 0%, transparent 70%);
+  border-radius: 50%;
+  pointer-events: none;
+}
+.hero-content {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 20px;
+  position: relative;
+  z-index: 1;
+}
+.hero-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(59, 130, 246, 0.2);
+  border: 1px solid rgba(96, 165, 250, 0.35);
+  color: #93c5fd;
+  padding: 6px 14px;
+  border-radius: 999px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin-bottom: 14px;
+}
+.hero h1 {
+  font-family: var(--font-heading);
+  font-size: clamp(1.8rem, 4vw, 2.7rem);
+  font-weight: 800;
+  line-height: 1.2;
+  margin-bottom: 10px;
+  letter-spacing: -0.02em;
+}
+.hero p.lead {
+  font-size: 1.05rem;
+  color: #cbd5e1;
+  max-width: 650px;
+}
+.author-box {
+  background: rgba(255,255,255,0.07);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(255,255,255,0.12);
+  border-radius: var(--radius-md);
+  padding: 14px 20px;
+  text-align: right;
+}
+.author-box .name {
+  font-weight: 700;
+  font-size: 1.1rem;
+  color: #fff;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  justify-content: flex-end;
+}
+.author-box .meta {
+  font-size: 0.85rem;
+  color: #94a3b8;
+  margin-top: 4px;
+}
+
+/* Control Bar */
+.control-bar {
+  background: var(--card);
+  border: 1px solid var(--card-border);
+  border-radius: var(--radius-lg);
+  padding: 16px 20px;
+  margin: -24px 0 28px;
+  box-shadow: var(--shadow-md);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
+  position: relative;
+  z-index: 10;
+}
+.control-group {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-body);
+  font-size: 0.9rem;
+  font-weight: 600;
+  padding: 8px 16px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--card-border);
+  background: var(--card);
+  color: var(--tx);
+  cursor: pointer;
+  transition: all 0.2s ease;
+  text-decoration: none;
+}
+.btn:hover {
+  background: var(--primary-subtle);
+  border-color: var(--primary);
+  color: var(--primary);
+  transform: translateY(-1px);
+}
+.btn-primary {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #ffffff !important;
+}
+.btn-primary:hover {
+  background: var(--primary-hover);
+  border-color: var(--primary-hover);
+}
+.btn-active {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #ffffff !important;
+}
+.file-btn input[type="file"] {
+  display: none;
+}
+
+/* Metric Cards */
+.metrics-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 16px;
+  margin-bottom: 28px;
+}
+.metric-card {
+  background: var(--card);
+  border: 1px solid var(--card-border);
+  border-radius: var(--radius-md);
+  padding: 16px 20px;
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  position: relative;
+  overflow: hidden;
+}
+.metric-card::before {
+  content: "";
+  position: absolute;
+  top: 0; left: 0; bottom: 0;
+  width: 4px;
+  background: var(--primary);
+}
+.metric-card.success::before { background: var(--success); }
+.metric-card.warning::before { background: var(--warning); }
+.metric-card.accent::before { background: var(--accent); }
+.metric-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: var(--radius-sm);
+  background: var(--primary-subtle);
+  color: var(--primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.25rem;
+  flex-shrink: 0;
+}
+.metric-content .label {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--tx-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.metric-content .value {
+  font-family: var(--font-mono);
+  font-size: 1.35rem;
+  font-weight: 700;
+  color: var(--tx);
+  margin-top: 2px;
+}
+
+/* Main Layout Grid */
+.layout-split {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+  margin-bottom: 28px;
+}
+@media (max-width: 900px) {
+  .layout-split { grid-template-columns: 1fr; }
+}
+
+.card {
+  background: var(--card);
+  border: 1px solid var(--card-border);
+  border-radius: var(--radius-lg);
+  padding: 24px;
+  box-shadow: var(--shadow-sm);
+  margin-bottom: 28px;
+}
+.card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 18px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--card-border);
+}
+.card-title {
+  font-family: var(--font-heading);
+  font-size: 1.25rem;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.card-title i { color: var(--primary); }
+
+/* Interactive Image Canvas Area */
+.canvas-wrapper {
+  position: relative;
+  background: #0b0f17;
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 320px;
+  border: 1px solid var(--card-border);
+  cursor: crosshair;
+}
+.canvas-wrapper canvas {
+  max-width: 100%;
+  max-height: 480px;
+  display: block;
+  object-fit: contain;
+}
+.canvas-crosshair {
+  position: absolute;
+  pointer-events: none;
+  width: 16px;
+  height: 16px;
+  border: 2px solid #ffffff;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  box-shadow: 0 0 8px rgba(0,0,0,0.8);
+  display: none;
+}
+.canvas-hint {
+  position: absolute;
+  bottom: 10px;
+  left: 10px;
+  background: rgba(0,0,0,0.65);
+  backdrop-filter: blur(4px);
+  color: #fff;
+  font-size: 0.75rem;
+  padding: 4px 10px;
+  border-radius: 6px;
+  pointer-events: none;
+}
+
+/* Pixel Inspector Details */
+.inspector-box {
+  background: var(--card);
+  border: 1px solid var(--card-border);
+  border-radius: var(--radius-md);
+  padding: 20px;
+}
+.pixel-preview-row {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  margin-bottom: 18px;
+}
+.color-swatch {
+  width: 72px;
+  height: 72px;
+  border-radius: var(--radius-md);
+  border: 3px solid #ffffff;
+  box-shadow: var(--shadow-md);
+  flex-shrink: 0;
+  transition: background-color 0.1s ease;
+}
+.pixel-coord {
+  font-family: var(--font-mono);
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+.pixel-hex {
+  font-family: var(--font-mono);
+  font-size: 0.95rem;
+  color: var(--tx-muted);
+}
+.table-data {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+.table-data th, .table-data td {
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--card-border);
+  text-align: left;
+}
+.table-data th {
+  color: var(--tx-muted);
+  font-weight: 600;
+  background: var(--primary-subtle);
+}
+.table-data td.mono {
+  font-family: var(--font-mono);
+  font-weight: 600;
+}
+
+/* 9 Channels Grid */
+.channels-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 18px;
+}
+@media (max-width: 768px) {
+  .channels-grid { grid-template-columns: 1fr; }
+}
+.channel-item {
+  background: var(--bg);
+  border: 1px solid var(--card-border);
+  border-radius: var(--radius-md);
+  padding: 12px;
+  text-align: center;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.channel-item:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
+}
+.channel-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+.channel-badge {
+  font-size: 0.75rem;
+  font-family: var(--font-mono);
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--primary-subtle);
+  color: var(--primary);
+}
+.channel-canvas {
+  width: 100%;
+  height: 180px;
+  object-fit: cover;
+  border-radius: var(--radius-sm);
+  background: #000;
+  display: block;
+}
+
+/* Saturation & Reconstructions */
+.slider-group {
+  margin: 20px 0;
+}
+.slider-label {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+input[type="range"] {
+  width: 100%;
+  height: 8px;
+  border-radius: 4px;
+  background: var(--card-border);
+  outline: none;
+  cursor: pointer;
+  accent-color: var(--primary);
+}
+.compare-container {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+  margin-top: 18px;
+}
+@media (max-width: 600px) {
+  .compare-container { grid-template-columns: 1fr; }
+}
+.compare-box {
+  background: var(--bg);
+  border: 1px solid var(--card-border);
+  border-radius: var(--radius-md);
+  padding: 12px;
+  text-align: center;
+}
+.compare-box canvas {
+  width: 100%;
+  height: 240px;
+  object-fit: contain;
+  border-radius: var(--radius-sm);
+  background: #000;
+  display: block;
+}
+
+/* Sparkle Animation Box */
+.sparkle-container {
+  position: relative;
+  background: #08050f;
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  height: 480px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+#sparkleCanvas {
+  max-width: 100%;
+  max-height: 100%;
+}
+.sparkle-controls {
+  display: flex;
+  gap: 10px;
+  margin-top: 14px;
+  justify-content: center;
+}
+
+/* Accordion FAQ */
+.faq-item {
+  border: 1px solid var(--card-border);
+  border-radius: var(--radius-md);
+  margin-bottom: 12px;
+  overflow: hidden;
+  background: var(--bg);
+}
+.faq-header {
+  padding: 16px 20px;
+  cursor: pointer;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-weight: 600;
+  user-select: none;
+  transition: background 0.2s ease;
+}
+.faq-header:hover {
+  background: var(--primary-subtle);
+}
+.faq-header i {
+  transition: transform 0.3s ease;
+}
+.faq-item.active .faq-header i {
+  transform: rotate(180deg);
+}
+.faq-body {
+  padding: 0 20px;
+  max-height: 0;
+  overflow: hidden;
+  transition: max-height 0.35s ease, padding 0.35s ease;
+  background: var(--card);
+  font-size: 0.95rem;
+  line-height: 1.6;
+}
+.faq-item.active .faq-body {
+  padding: 16px 20px;
+  max-height: 300px;
+  border-top: 1px solid var(--card-border);
+}
+
+/* Histogram */
+.hist-canvas {
+  width: 100%;
+  height: 140px;
+  background: var(--bg);
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--card-border);
+}
+
+/* Footer */
+footer {
+  background: var(--card);
+  border-top: 1px solid var(--card-border);
+  padding: 36px 0;
+  margin-top: 60px;
+  font-size: 0.9rem;
+  color: var(--tx-muted);
+  text-align: center;
+}
+footer a {
+  color: var(--primary);
+  text-decoration: none;
+  font-weight: 600;
+}
+footer a:hover { text-decoration: underline; }
+
+/* Tabs */
+.tabs-nav {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 24px;
+  border-bottom: 2px solid var(--card-border);
+  padding-bottom: 8px;
+}
+.tab-btn {
+  padding: 10px 20px;
+  font-family: var(--font-body);
+  font-weight: 600;
+  font-size: 0.95rem;
+  background: transparent;
+  border: none;
+  color: var(--tx-muted);
+  cursor: pointer;
+  border-radius: var(--radius-sm);
+  transition: all 0.2s;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.tab-btn:hover {
+  color: var(--tx);
+  background: var(--primary-subtle);
+}
+.tab-btn.active {
+  color: #fff;
+  background: var(--primary);
+}
+.tab-panel { display: none; }
+.tab-panel.active { display: block; }
+
+.badge-tag {
+  display: inline-block;
+  padding: 3px 8px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  border-radius: 4px;
+  background: var(--primary-subtle);
+  color: var(--primary);
+}
 </style>
 </head>
 <body>
-<header class="hero"><div class="hw">
-<h1>Nutq signalini tahlil qilish</h1>
-<p class="sub">Ovozingizni yozing, spektrini ko‘ring va namunalar bilan solishtiring.</p>
-<div class="tools" id="tools"><button data-b="och">Och fon</button><button data-b="katak">Katak</button><button data-b="toq">To‘q fon</button><button data-b="grad">Gradient</button></div>
-<svg viewBox="0 0 300 70" preserveAspectRatio="none" aria-hidden="true"><rect x="118" y="0" width="44" height="70" fill="#ffb23e" opacity=".18"/><path class="wave" d="M0 35 q5 -6 10 0 t10 0 t10 0 q8 -18 16 0 t16 0 t16 0 t16 0 q10 -30 20 0 t20 0 t20 0 t20 0 t20 0 q8 -22 16 0 t16 0 t16 0 t16 0 q6 -10 12 0 t12 0 t12 0 t12 0 q5 -4 10 0 t10 0 t10 0 H300"/></svg>
-</div></header>
-<main>
-<p class="lead">Ikkita namuna va ikkita sinov (Sinov 1, Sinov 2) ovozini mikrofon orqali yozing (yoki audiofayl yuklang). Dastur yozuv o‘rtasidan 0,1 soniyalik bo‘lakni ajratadi, FFT spektrini hisoblaydi, 0–4000 Hz ni 500 Hz li 8 ta sohaga bo‘lib energiya ulushlarini solishtiradi.</p>
 
-<h2>1. Yozuvlar</h2>
-<div id="slots"></div>
-
-<h2>2. Chastota sohalari bo‘yicha energiya ulushi</h2>
-<div class="card">
-  <canvas id="bars" width="800" height="240" aria-label="Sohalar bo‘yicha energiya ulushi"></canvas>
-  <div class="lg"><span><i style="background:var(--c1)"></i>1-namuna</span><span><i style="background:var(--c2)"></i>2-namuna</span><span><i style="background:var(--c3)"></i>Sinov 1</span><span><i style="background:#2aa876"></i>Sinov 2</span></div>
-</div>
-
-<h2>3. O‘xshashlikni tekshirish</h2>
-<div class="card">
-  <div class="row">
-    <label for="tsel">Sinov yozuvi</label>
-    <select id="tsel"><option value="2">Sinov 1</option><option value="3">Sinov 2</option></select>
-    <label for="thr">Chegara, %</label>
-    <input id="thr" type="number" min="0" max="100" value="80">
-    <button class="main" id="cmp" disabled>Solishtirish</button>
+<header class="hero">
+  <div class="container hero-content">
+    <div>
+      <div class="hero-badge"><i class="fa-solid fa-atom"></i> Signal va Tasvirlarga Raqamli Ishlov Berish</div>
+      <h1>17-Amaliy Mashg'ulot: Rang Modellari</h1>
+      <p class="lead">Tasvirlarning RGB, HSV va YCbCr rang modellarini ajratish, komponentlarini tahlil qilish, qayta tiklash va to'yinganligini boshqarish laboratoriyasi.</p>
+    </div>
+    <div class="author-box">
+      <div class="name"><i class="fa-solid fa-graduation-cap"></i> Abbosbek Odiljonov</div>
+      <div class="meta">612-24 guruh talabasi</div>
+      <div class="meta"><i class="fa-solid fa-server"></i> GitHub: <a href="https://github.com/Abbos55" target="_blank" style="color:#93c5fd;text-decoration:none;">@Abbos55</a></div>
+    </div>
   </div>
-  <p class="res" id="res">Namunalar va tanlangan sinov yozuvi tayyor bo‘lgach, “Solishtirish” tugmasini bosing.</p>
-</div>
+</header>
 
-<h2>4. Hisobot jadvali</h2>
-<div class="card">
-  <div class="tw"><table>
-    <thead><tr><th>Sinov yozuvi</th><th>Chegara</th><th>1 bilan, %</th><th>2 bilan, %</th><th>Qaror / eshitilgan fayl</th></tr></thead>
-    <tbody id="tb"><tr><td colspan="5">Hozircha natija yo‘q.</td></tr></tbody>
-  </table></div>
-  <div class="row"><button id="csv">CSV yuklab olish</button><button id="clr">Jadvalni tozalash</button></div>
-</div>
+<main class="container">
+  <!-- Control Bar -->
+  <section class="control-bar">
+    <div class="control-group">
+      <span style="font-weight: 600; font-size: 0.9rem; color: var(--tx-muted);">Namunalar:</span>
+      <button class="btn btn-active" onclick="loadSample('rasm.jpg', this)"><i class="fa-solid fa-image"></i> Namuna 1 (Rasm)</button>
+      <button class="btn" onclick="loadSample('stol.jpg', this)"><i class="fa-solid fa-mug-hot"></i> Namuna 2 (Stol)</button>
+      <button class="btn" onclick="loadSample('termos.jpg', this)"><i class="fa-solid fa-camera"></i> Namuna 3 (Termos)</button>
+      <button class="btn" onclick="loadSample('love.jpg', this)"><i class="fa-solid fa-heart" style="color:#ef4444;"></i> Namuna 4 (Love)</button>
+      <label class="btn file-btn">
+        <i class="fa-solid fa-arrow-up-from-bracket"></i> Rasm yuklash
+        <input type="file" id="imageInput" accept="image/*">
+      </label>
+    </div>
+    <div class="control-group">
+      <span style="font-weight: 600; font-size: 0.9rem; color: var(--tx-muted);">Mavzu:</span>
+      <button class="btn" onclick="setTheme('och')"><i class="fa-regular fa-sun"></i> Och</button>
+      <button class="btn" onclick="setTheme('toq')"><i class="fa-solid fa-moon"></i> To'q</button>
+      <button class="btn" onclick="setTheme('grad')"><i class="fa-solid fa-wand-magic-sparkles"></i> Gradient</button>
+      <button class="btn" onclick="setTheme('katak')"><i class="fa-solid fa-border-all"></i> Katak</button>
+    </div>
+  </section>
+
+  <!-- Metrics Grid -->
+  <section class="metrics-grid">
+    <div class="metric-card">
+      <div class="metric-icon"><i class="fa-solid fa-vector-square"></i></div>
+      <div class="metric-content">
+        <div class="label">Tasvir O'lchami</div>
+        <div class="value" id="metricDimensions">0 × 0 px</div>
+      </div>
+    </div>
+    <div class="metric-card success">
+      <div class="metric-icon" style="color:var(--success); background:rgba(16, 185, 129, 0.15);"><i class="fa-solid fa-calculator"></i></div>
+      <div class="metric-content">
+        <div class="label">RGB → HSV → RGB Maks Xato</div>
+        <div class="value" id="metricErrHSV">0.000e+0</div>
+      </div>
+    </div>
+    <div class="metric-card accent">
+      <div class="metric-icon" style="color:var(--accent); background:rgba(139, 92, 246, 0.15);"><i class="fa-solid fa-square-root-variable"></i></div>
+      <div class="metric-content">
+        <div class="label">RGB → YCbCr → RGB Maks Xato</div>
+        <div class="value" id="metricErrYCbCr">0.000e+0</div>
+      </div>
+    </div>
+    <div class="metric-card warning">
+      <div class="metric-icon" style="color:var(--warning); background:rgba(245, 158, 11, 0.15);"><i class="fa-solid fa-bolt"></i></div>
+      <div class="metric-content">
+        <div class="label">Tahlil Tezligi</div>
+        <div class="value" id="metricSpeed">0 ms</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Navigation Tabs -->
+  <div class="tabs-nav">
+    <button class="tab-btn active" onclick="switchTab('tabAnalysis', this)"><i class="fa-solid fa-layer-group"></i> Rang Modellari va Tahlil</button>
+    <button class="tab-btn" onclick="switchTab('tabSaturation', this)"><i class="fa-solid fa-sliders"></i> To'yinganlikni Boshqarish (S)</button>
+    <button class="tab-btn" onclick="switchTab('tabAnimation', this)"><i class="fa-solid fa-wand-magic-sparkles"></i> Tasvir Animatsiyasi (Love in Code)</button>
+    <button class="tab-btn" onclick="switchTab('tabTheory', this)"><i class="fa-solid fa-book-open"></i> Nazariy Savol-Javoblar</button>
+  </div>
+
+  <!-- TAB 1: Analysis & 9 Channels -->
+  <div id="tabAnalysis" class="tab-panel active">
+    <!-- Interactive Inspector Row -->
+    <div class="layout-split">
+      <div class="card" style="margin-bottom:0;">
+        <div class="card-header">
+          <div class="card-title"><i class="fa-solid fa-crosshairs"></i> Asl Tasvir va Interaktiv Kursor</div>
+          <button class="btn" style="font-size:0.8rem; padding:4px 10px;" onclick="selectCenterPixel()"><i class="fa-solid fa-bullseye"></i> Markaziy piksel</button>
+        </div>
+        <div class="canvas-wrapper" id="mainCanvasWrapper">
+          <canvas id="sourceCanvas"></canvas>
+          <div class="canvas-crosshair" id="crosshair"></div>
+          <div class="canvas-hint"><i class="fa-solid fa-hand-pointer"></i> Pikselni tahlil qilish uchun rasm ustiga bosing</div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-bottom:0;">
+        <div class="card-header">
+          <div class="card-title"><i class="fa-solid fa-eye-dropper"></i> Tanlangan Pikselning Matematik Qiymatlari</div>
+          <span class="badge-tag">Matematik Tahlil</span>
+        </div>
+        <div class="pixel-preview-row">
+          <div class="color-swatch" id="colorSwatch"></div>
+          <div>
+            <div class="pixel-coord" id="pixelCoordText">X: 0, Y: 0 (Markaz)</div>
+            <div class="pixel-hex" id="pixelHexText">HEX: #000000</div>
+          </div>
+        </div>
+        <table class="table-data">
+          <thead>
+            <tr>
+              <th>Rang Modeli</th>
+              <th>1-Komponent</th>
+              <th>2-Komponent</th>
+              <th>3-Komponent</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>RGB [0..1]</strong></td>
+              <td class="mono" id="valR">0.0000</td>
+              <td class="mono" id="valG">0.0000</td>
+              <td class="mono" id="valB">0.0000</td>
+            </tr>
+            <tr>
+              <td><strong>HSV [0..1]</strong></td>
+              <td class="mono" id="valH">0.0000</td>
+              <td class="mono" id="valS">0.0000</td>
+              <td class="mono" id="valV">0.0000</td>
+            </tr>
+            <tr>
+              <td><strong>YCbCr [0..1]</strong></td>
+              <td class="mono" id="valY">0.0000</td>
+              <td class="mono" id="valCb">0.0000</td>
+              <td class="mono" id="valCr">0.0000</td>
+            </tr>
+            <tr>
+              <td><strong>RGB [0..255]</strong></td>
+              <td class="mono" id="valR255">0</td>
+              <td class="mono" id="valG255">0</td>
+              <td class="mono" id="valB255">0</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div style="margin-top: 18px;">
+          <div style="font-size:0.85rem; font-weight:600; margin-bottom:6px; color:var(--tx-muted);">Intensivlik Gistogrammasi (RGB + Y):</div>
+          <canvas id="histCanvas" class="hist-canvas" width="400" height="120"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <!-- 9 Channels Grid Section -->
+    <div class="card" style="margin-top:24px;">
+      <div class="card-header">
+        <div class="card-title"><i class="fa-solid fa-table-cells"></i> Barcha 9 ta Rang Komponenti (RGB, HSV, YCbCr)</div>
+        <div class="control-group">
+          <label style="font-size:0.85rem; font-weight:600; display:flex; align-items:center; gap:6px; cursor:pointer;">
+            <input type="checkbox" id="tintChannelsCheck" onchange="renderChannels()"> Rangli tus berish (Tint)
+          </label>
+        </div>
+      </div>
+      <div class="channels-grid">
+        <!-- RGB -->
+        <div class="channel-item">
+          <div class="channel-header"><span>R (Red - Qizil)</span><span class="channel-badge">RGB[0]</span></div>
+          <canvas id="canvasR" class="channel-canvas"></canvas>
+        </div>
+        <div class="channel-item">
+          <div class="channel-header"><span>G (Green - Yashil)</span><span class="channel-badge">RGB[1]</span></div>
+          <canvas id="canvasG" class="channel-canvas"></canvas>
+        </div>
+        <div class="channel-item">
+          <div class="channel-header"><span>B (Blue - Ko'k)</span><span class="channel-badge">RGB[2]</span></div>
+          <canvas id="canvasB" class="channel-canvas"></canvas>
+        </div>
+        <!-- HSV -->
+        <div class="channel-item">
+          <div class="channel-header"><span>H (Hue - Rang Tusi)</span><span class="channel-badge">HSV[0]</span></div>
+          <canvas id="canvasH" class="channel-canvas"></canvas>
+        </div>
+        <div class="channel-item">
+          <div class="channel-header"><span>S (Saturation - To'yinganlik)</span><span class="channel-badge">HSV[1]</span></div>
+          <canvas id="canvasS" class="channel-canvas"></canvas>
+        </div>
+        <div class="channel-item">
+          <div class="channel-header"><span>V (Value - Yorqinlik)</span><span class="channel-badge">HSV[2]</span></div>
+          <canvas id="canvasV" class="channel-canvas"></canvas>
+        </div>
+        <!-- YCbCr -->
+        <div class="channel-item">
+          <div class="channel-header"><span>Y (Luma - Ravshanlik)</span><span class="channel-badge">YCbCr[0]</span></div>
+          <canvas id="canvasY" class="channel-canvas"></canvas>
+        </div>
+        <div class="channel-item">
+          <div class="channel-header"><span>Cb (Chroma Blue)</span><span class="channel-badge">YCbCr[1]</span></div>
+          <canvas id="canvasCb" class="channel-canvas"></canvas>
+        </div>
+        <div class="channel-item">
+          <div class="channel-header"><span>Cr (Chroma Red)</span><span class="channel-badge">YCbCr[2]</span></div>
+          <canvas id="canvasCr" class="channel-canvas"></canvas>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 2: Saturation Slider -->
+  <div id="tabSaturation" class="tab-panel">
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title"><i class="fa-solid fa-sliders"></i> HSV Modelida To'yinganlikni (S) Boshqarish</div>
+        <div class="control-group">
+          <button class="btn btn-primary" onclick="setSaturationPreset(0.4)"><i class="fa-solid fa-check"></i> 0.4x marta kamaytirish (17-amaliy sharti)</button>
+          <button class="btn" onclick="setSaturationPreset(1.0)"><i class="fa-solid fa-rotate-left"></i> Asl holat (1.0x)</button>
+          <button class="btn" onclick="downloadModifiedImage()"><i class="fa-solid fa-download"></i> Natijani yuklab olish</button>
+        </div>
+      </div>
+
+      <div class="slider-group">
+        <div class="slider-label">
+          <span>To'yinganlik koeffitsienti:</span>
+          <span style="font-family:var(--font-mono); font-size:1.1rem; font-weight:700; color:var(--primary);" id="satValueText">0.40x</span>
+        </div>
+        <input type="range" id="satSlider" min="0" max="2" step="0.05" value="0.4" oninput="updateSaturation(parseFloat(this.value))">
+      </div>
+
+      <div class="compare-container">
+        <div class="compare-box">
+          <h4 style="margin-bottom:10px;"><i class="fa-regular fa-image"></i> Asl Tasvir</h4>
+          <canvas id="compareSourceCanvas"></canvas>
+        </div>
+        <div class="compare-box">
+          <h4 style="margin-bottom:10px;"><i class="fa-solid fa-wand-magic-sparkles" style="color:var(--primary);"></i> To'yinganligi o'zgartirilgan tasvir</h4>
+          <canvas id="compareModifiedCanvas"></canvas>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 3: Animation (Love in code) -->
+  <div id="tabAnimation" class="tab-panel">
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title"><i class="fa-solid fa-wand-magic-sparkles"></i> Tasvir Qirralaridan Nurli Zarrachalar Animatsiyasi</div>
+        <div class="control-group">
+          <button class="btn btn-primary" id="btnPlaySparkle" onclick="toggleSparkleAnimation()"><i class="fa-solid fa-play"></i> Ishga tushirish</button>
+          <button class="btn" onclick="resetSparkleAnimation()"><i class="fa-solid fa-rotate-left"></i> Qayta boshlash</button>
+        </div>
+      </div>
+      <p style="color:var(--tx-muted); margin-bottom:14px;">Ushbu animatsiya tasvirning Canny/Sobel qirralarini (edges) aniqlaydi va qirra nuqtalarini yulduzcha zarrachalar bilan chizib boradi.</p>
+      <div class="sparkle-container">
+        <canvas id="sparkleCanvas" width="720" height="540"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 4: Theory & FAQ -->
+  <div id="tabTheory" class="tab-panel">
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title"><i class="fa-solid fa-graduation-cap"></i> 17-Amaliy Mashg'ulot: Nazariy Savollar va Javoblar</div>
+      </div>
+
+      <div class="faq-item active">
+        <div class="faq-header" onclick="toggleFaq(this)">
+          <span>1. RGB, HSV va YCbCr rang modellari bir-biridan qanday farq qiladi?</span>
+          <i class="fa-solid fa-chevron-down"></i>
+        </div>
+        <div class="faq-body">
+          <strong>RGB</strong> — texnik qurilmalar (displeylar, kameralar) uchun mo'ljallangan additiv model bo'lib, tasvir qizil (R), yashil (G) va ko'k (B) nurlarning qo'shilishidan hosil bo'ladi.<br>
+          <strong>HSV</strong> — inson idrokiga moslashtirilgan silindrik model bo'lib, rang tusi (H - Hue), to'yinganligi (S - Saturation) va yorqinligini (V - Value) ajratadi.<br>
+          <strong>YCbCr</strong> — yorug'lik (Y - Luma) va rang farqlarini (Cb - ko'k rang farqi, Cr - qizil rang farqi) alohida ajratib, inson ko'zi yorug'likka sezgirroq ekanligidan foydalanib video va tasvirlarni siqishda ishlatiladi.
+        </div>
+      </div>
+
+      <div class="faq-item">
+        <div class="faq-header" onclick="toggleFaq(this)">
+          <span>2. Nima uchun RGB komponentlari alohida ko'rsatilganda kulrang (monoxrom) bo'lishi mumkin?</span>
+          <i class="fa-solid fa-chevron-down"></i>
+        </div>
+        <div class="faq-body">
+          Alohida bitta kanal — bu bitta o'lchamli intensivlik matritsasidir (0 dan 1 gacha yoki 0 dan 255 gacha). Unda faqat o'sha kanalning yorug'lik kuchi mavjud bo'lgani uchun u 2 o'lchamli monoxrom (kulrang) ko'rinishda aks ettiriladi. Agar biz unga rangli filtr qo'llasak, u qizil, yashil yoki ko'k rangning turli tuslarida ko'rinadi.
+        </div>
+      </div>
+
+      <div class="faq-item">
+        <div class="faq-header" onclick="toggleFaq(this)">
+          <span>3. H va S komponentlari qanday ma'lumot beradi?</span>
+          <i class="fa-solid fa-chevron-down"></i>
+        </div>
+        <div class="faq-body">
+          <strong>H (Hue)</strong> — rangning spektrdagi o'rnini (burchagini: qizil, sariq, yashil, moviy, ko'k, binafsha) ifodalaydi.<br>
+          <strong>S (Saturation)</strong> — rangning tozaligini, ya'ni kulrangdan qanchalik uzoqda ekanligini bildiradi. S=0 bo'lsa mutlaqo kulrang, S=1 bo'lsa eng toza, yorqin rang bo'ladi.
+        </div>
+      </div>
+
+      <div class="faq-item">
+        <div class="faq-header" onclick="toggleFaq(this)">
+          <span>4. Nima uchun H qiymatlarining oddiy arifmetik o'rtachasi chalg'itishi mumkin?</span>
+          <i class="fa-solid fa-chevron-down"></i>
+        </div>
+        <div class="faq-body">
+          Chunki H — aylanaviy koordinatadir (0° va 360° yoki 0.0 va 1.0 ikkalasi ham qizil rangni bildiradi). Masalan, 0.99 (qizil) va 0.01 (qizil) qiymatlarining arifmetik o'rtachasi (0.99 + 0.01)/2 = 0.5 (yashil/moviy) chiqib qoladi. Shuning uchun H burchaklarining o'rtachasi trigonometrik (sin va cos) vektorlar orqali hisoblanishi kerak.
+        </div>
+      </div>
+
+      <div class="faq-item">
+        <div class="faq-header" onclick="toggleFaq(this)">
+          <span>5. Y, Cb va Cr komponentlari nimani ifodalaydi?</span>
+          <i class="fa-solid fa-chevron-down"></i>
+        </div>
+        <div class="faq-body">
+          <strong>Y</strong> — Luma (ravshanlik/yorug'lik) komponenti bo'lib, inson ko'zi eng sezgir bo'lgan spektral yorug'likni ifodalaydi.<br>
+          <strong>Cb</strong> — Chroma Blue, ya'ni ko'k rangning ravshanlikdan farqi (B - Y).<br>
+          <strong>Cr</strong> — Chroma Red, ya'ni qizil rangning ravshanlikdan farqi (R - Y).
+        </div>
+      </div>
+
+      <div class="faq-item">
+        <div class="faq-header" onclick="toggleFaq(this)">
+          <span>6. Gistogramma rang komponentini tahlil qilishda qanday yordam beradi?</span>
+          <i class="fa-solid fa-chevron-down"></i>
+        </div>
+        <div class="faq-body">
+          Gistogramma tasvirdagi piksellarning yorug'lik va rang intensivliklari qanday taqsimlanganligini ko'rsatadi. Uning yordamida tasvirning kontrasti, haddan tashqari qorong'i yoki yorug' joylari, hamda obyektlarni rang chegaralari bo'yicha segmentatsiyalash (binarizatsiya) osonlashadi.
+        </div>
+      </div>
+    </div>
+  </div>
 </main>
 
+<footer>
+  <div class="container">
+    <p>Signal va Tasvirlarga Raqamli Ishlov Berish &bull; 17-Amaliy Mashg'ulot</p>
+    <p style="margin-top:6px;">Muallif: <strong>Abbosbek Odiljonov</strong> &bull; <a href="https://github.com/Abbos55/tasvirlar" target="_blank"><i class="fa-brands fa-github"></i> Abbos55/tasvirlar</a></p>
+  </div>
+</footer>
+
 <script>
-const NAMES=["1-namuna","2-namuna","Sinov 1","Sinov 2"];
-const S=[null,null,null,null];
-let ctx=null,rec=null,rows=[];
-const $=id=>document.getElementById(id);
-const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
-function AC(){if(!ctx)ctx=new(window.AudioContext||window.webkitAudioContext)();if(ctx.state==="suspended")ctx.resume();return ctx}
+// Global State
+let currentImg = new Image();
+let currentWidth = 0;
+let currentHeight = 0;
+let rawPixelData = null; // Uint8ClampedArray
+let hsvData = null; // Float32Array: H, S, V per pixel
+let ycbcrData = null; // Float32Array: Y, Cb, Cr per pixel
+let selectedX = 0, selectedY = 0;
+let isSparkleRunning = false;
+let sparkleAnimId = null;
 
-/* ---- interfeys ---- */
-$("slots").innerHTML=NAMES.map((n,k)=>`
-<div class="card">
-  <h3>${n}</h3>
-  <div class="row">
-    <button class="rec" id="rec${k}">● Yozishni boshlash</button>
-    <button id="play${k}" disabled>▶ Eshitish</button>
-    <label class="file">Fayl yuklash<input type="file" accept="audio/*" id="file${k}"></label>
-  </div>
-  <div class="grid">
-    <canvas id="w${k}" width="520" height="130" aria-label="${n} vaqt grafigi"></canvas>
-    <canvas id="s${k}" width="520" height="130" aria-label="${n} chastota spektri"></canvas>
-  </div>
-  <canvas id="g${k}" width="1040" height="150" style="margin-top:10px" aria-label="${n} spektrogramma"></canvas>
-  <div class="chips" id="ch${k}"></div>
-  <p class="st" id="st${k}">Yozuv yo‘q. Tugmani bosing va darhol “aaa” deb ayting: yozuv 1 soniyadan keyin o‘zi to‘xtaydi.</p>
-</div>`).join("");
-NAMES.forEach((_,k)=>{
-  $("rec"+k).onclick=()=>toggleRec(k);
-  $("file"+k).onchange=async e=>{const f=e.target.files[0];if(f)load(k,await f.arrayBuffer())};
-  empty(k);
-});
-function status(k,t,err){const e=$("st"+k);e.textContent=t;e.className="st"+(err?" err":"")}
-function empty(k){["w","s","g"].forEach(p=>{const c=$(p+k),g=c.getContext("2d");g.clearRect(0,0,c.width,c.height)});$("ch"+k).innerHTML="";$("play"+k).disabled=true}
+// Matrix for YCbCr
+const YCBCR_MAT = [
+  [65.481, 128.553, 24.966],
+  [-37.797, -74.203, 112.0],
+  [112.0, -93.786, -18.214]
+];
 
-/* ---- yozish ---- */
-async function toggleRec(k){
-  if(rec&&rec.k===k){rec.mr.stop();return}
-  if(rec)return;
-  AC();
-  let stream;
-  try{stream=await navigator.mediaDevices.getUserMedia({audio:true})}
-  catch(e){status(k,"Mikrofon ishlamadi: ruxsat berilmagan yoki bu muhitda mikrofon yopiq. Audiofayl yuklang yoki sahifani to‘g‘ridan-to‘g‘ri brauzer oynasida oching.",true);return}
-  const chunks=[],mr=new MediaRecorder(stream),btn=$("rec"+k);
-  mr.ondataavailable=e=>e.data.size&&chunks.push(e.data);
-  mr.onstop=async()=>{
-    stream.getTracks().forEach(t=>t.stop());clearTimeout(rec.tm);rec=null;
-    btn.classList.remove("on");btn.textContent="● Qayta yozish";
-    document.querySelectorAll(".rec").forEach(b=>b.disabled=false);
-    status(k,"Tahlil qilinmoqda…");
-    load(k,await new Blob(chunks,{type:mr.mimeType}).arrayBuffer());
+function rgbToYcbcr(r, g, b) {
+  const y = (65.481 * r + 128.553 * g + 24.966 * b + 16.0) / 255.0;
+  const cb = (-37.797 * r - 74.203 * g + 112.0 * b + 128.0) / 255.0;
+  const cr = (112.0 * r - 93.786 * g - 18.214 * b + 128.0) / 255.0;
+  return [y, cb, cr];
+}
+
+function ycbcrToRgb(y, cb, cr) {
+  const dy = y - 16.0 / 255.0;
+  const dcb = cb - 128.0 / 255.0;
+  const dcr = cr - 128.0 / 255.0;
+  const r = Math.min(1, Math.max(0, 1.16438356 * dy + 1.59602689 * dcr));
+  const g = Math.min(1, Math.max(0, 1.16438356 * dy - 0.39176254 * dcb - 0.81296829 * dcr));
+  const b = Math.min(1, Math.max(0, 1.16438356 * dy + 2.01723264 * dcb));
+  return [r, g, b];
+}
+
+function rgbToHsv(r, g, b) {
+  const max = Math.max(r, g, b), min = Math.min(r, g, b), d = max - min;
+  const v = max;
+  const s = max === 0 ? 0 : d / max;
+  let h = 0;
+  if (d !== 0) {
+    if (max === r) h = ((g - b) / d) % 6;
+    else if (max === g) h = (b - r) / d + 2;
+    else h = (r - g) / d + 4;
+    h /= 6;
+    if (h < 0) h += 1;
+  }
+  return [h, s, v];
+}
+
+function hsvToRgb(h, s, v) {
+  const c = v * s;
+  const hp = h * 6;
+  const x = c * (1 - Math.abs((hp % 2) - 1));
+  let r1 = 0, g1 = 0, b1 = 0;
+  if (hp >= 0 && hp < 1) { r1 = c; g1 = x; b1 = 0; }
+  else if (hp >= 1 && hp < 2) { r1 = x; g1 = c; b1 = 0; }
+  else if (hp >= 2 && hp < 3) { r1 = 0; g1 = c; b1 = x; }
+  else if (hp >= 3 && hp < 4) { r1 = 0; g1 = x; b1 = c; }
+  else if (hp >= 4 && hp < 5) { r1 = x; g1 = 0; b1 = c; }
+  else { r1 = c; g1 = 0; b1 = x; }
+  const m = v - c;
+  return [
+    Math.min(1, Math.max(0, r1 + m)),
+    Math.min(1, Math.max(0, g1 + m)),
+    Math.min(1, Math.max(0, b1 + m))
+  ];
+}
+
+// Load Image
+function processLoadedImage() {
+  const t0 = performance.now();
+  const maxDim = 800;
+  let w = currentImg.naturalWidth || currentImg.width;
+  let h = currentImg.naturalHeight || currentImg.height;
+
+  if (w > maxDim || h > maxDim) {
+    const scale = Math.min(maxDim / w, maxDim / h);
+    w = Math.round(w * scale);
+    h = Math.round(h * scale);
+  }
+
+  currentWidth = w;
+  currentHeight = h;
+
+  const srcCanvas = document.getElementById("sourceCanvas");
+  srcCanvas.width = w;
+  srcCanvas.height = h;
+  const srcCtx = srcCanvas.getContext("2d", { willReadFrequently: true });
+  srcCtx.drawImage(currentImg, 0, 0, w, h);
+
+  const imgData = srcCtx.getImageData(0, 0, w, h);
+  rawPixelData = imgData.data;
+
+  const totalPixels = w * h;
+  hsvData = new Float32Array(totalPixels * 3);
+  ycbcrData = new Float32Array(totalPixels * 3);
+
+  let maxErrHSV = 0;
+  let maxErrYCbCr = 0;
+
+  for (let i = 0; i < totalPixels; i++) {
+    const idx = i * 4;
+    const r = rawPixelData[idx] / 255.0;
+    const g = rawPixelData[idx + 1] / 255.0;
+    const b = rawPixelData[idx + 2] / 255.0;
+
+    // HSV
+    const [h_val, s_val, v_val] = rgbToHsv(r, g, b);
+    hsvData[i * 3] = h_val;
+    hsvData[i * 3 + 1] = s_val;
+    hsvData[i * 3 + 2] = v_val;
+
+    // Reconstruct HSV -> RGB
+    const [r_h, g_h, b_h] = hsvToRgb(h_val, s_val, v_val);
+    const errH = Math.max(Math.abs(r - r_h), Math.abs(g - g_h), Math.abs(b - b_h));
+    if (errH > maxErrHSV) maxErrHSV = errH;
+
+    // YCbCr
+    const [y_val, cb_val, cr_val] = rgbToYcbcr(r, g, b);
+    ycbcrData[i * 3] = y_val;
+    ycbcrData[i * 3 + 1] = cb_val;
+    ycbcrData[i * 3 + 2] = cr_val;
+
+    // Reconstruct YCbCr -> RGB
+    const [r_y, g_y, b_y] = ycbcrToRgb(y_val, cb_val, cr_val);
+    const errY = Math.max(Math.abs(r - r_y), Math.abs(g - g_y), Math.abs(b - b_y));
+    if (errY > maxErrYCbCr) maxErrYCbCr = errY;
+  }
+
+  const t1 = performance.now();
+
+  // Update metrics
+  document.getElementById("metricDimensions").innerText = `${w} × ${h} px`;
+  document.getElementById("metricErrHSV").innerText = maxErrHSV.toExponential(3);
+  document.getElementById("metricErrYCbCr").innerText = maxErrYCbCr.toExponential(3);
+  document.getElementById("metricSpeed").innerText = `${Math.round(t1 - t0)} ms`;
+
+  // Render 9 channels
+  renderChannels();
+
+  // Select Center Pixel by default
+  selectCenterPixel();
+
+  // Update Saturation Tab view
+  updateSaturation(parseFloat(document.getElementById("satSlider").value));
+
+  // Render Histogram
+  renderHistogram();
+
+  // Reset Sparkle if running
+  if (isSparkleRunning) {
+    initSparkle();
+  }
+}
+
+function renderChannels() {
+  const w = currentWidth, h = currentHeight;
+  const isTinted = document.getElementById("tintChannelsCheck").checked;
+  const total = w * h;
+
+  const canvases = {
+    R: document.getElementById("canvasR"),
+    G: document.getElementById("canvasG"),
+    B: document.getElementById("canvasB"),
+    H: document.getElementById("canvasH"),
+    S: document.getElementById("canvasS"),
+    V: document.getElementById("canvasV"),
+    Y: document.getElementById("canvasY"),
+    Cb: document.getElementById("canvasCb"),
+    Cr: document.getElementById("canvasCr")
   };
-  mr.start();
-  rec={k,mr,tm:setTimeout(()=>mr.state==="recording"&&mr.stop(),1000)};
-  btn.classList.add("on");btn.textContent="■ Yozilmoqda… (1 s)";
-  document.querySelectorAll(".rec").forEach(b=>{if(b!==btn)b.disabled=true});
-  status(k,"1 soniya yoziladi… hozir “aaa” deb ayting.");
-}
 
-/* ---- tahlil ---- */
-async function load(k,ab){
-  try{
-    const buf=await AC().decodeAudioData(ab);
-    S[k]=analyze(buf);
-    draw(k);spectro(k);chips(k);drawBars();$("play"+k).disabled=false;
-    status(k,`Tayyor: ${(buf.length/buf.sampleRate).toFixed(2)} s, ${buf.sampleRate} Hz. Qizil qism — tahlil uchun ajratilgan 0,1 s.`);
-  }catch(e){
-    S[k]=null;empty(k);drawBars();
-    status(k,e&&e.message&&!/decode/i.test(e.message)?e.message:"Audioni o‘qib bo‘lmadi. Boshqa yozuv yoki fayl sinab ko‘ring.",true);
+  const contexts = {};
+  const imageDatas = {};
+  for (const k in canvases) {
+    canvases[k].width = w;
+    canvases[k].height = h;
+    contexts[k] = canvases[k].getContext("2d");
+    imageDatas[k] = contexts[k].createImageData(w, h);
   }
-  upd();
-}
-function analyze(buf){
-  const x=buf.getChannelData(0),Fs=buf.sampleRate,N=x.length,L=Math.round(0.1*Fs);
-  if(N<L)throw new Error("Yozuv kamida 0,1 soniya bo‘lishi kerak.");
-  if(Fs<8000)throw new Error("Diskretlash chastotasi kamida 8000 Hz bo‘lsin.");
-  const b=Math.floor((N-L)/2);
-  let m=0;for(let i=0;i<L;i++)m+=x[b+i];m/=L;
-  const seg=new Float64Array(L);for(let i=0;i<L;i++)seg[i]=x[b+i]-m;
-  const H=Math.floor(L/2)+1,tc=new Float64Array(L),ts=new Float64Array(L);
-  for(let i=0;i<L;i++){tc[i]=Math.cos(2*Math.PI*i/L);ts[i]=Math.sin(2*Math.PI*i/L)}
-  const spec=new Float64Array(H);
-  for(let q=0;q<H;q++){let re=0,im=0,id=0;
-    for(let n=0;n<L;n++){re+=seg[n]*tc[id];im-=seg[n]*ts[id];id+=q;if(id>=L)id-=L}
-    spec[q]=Math.hypot(re,im)}
-  const belgi=new Array(8).fill(0);
-  for(let q=0;q<H;q++){const f=q*Fs/L,j=Math.floor(f/500);if(j<8)belgi[j]+=spec[q]*spec[q]}
-  const jami=belgi.reduce((a,v)=>a+v,0);
-  if(!(jami>0))throw new Error("Tanlangan bo‘lakda tovush yo‘q. Yozuvni tekshiring.");
-  let en=0,zc=0;for(let i=0;i<L;i++){en+=seg[i]*seg[i];if(i&&seg[i-1]*seg[i]<0)zc++}
-  const r0=en,lo=Math.floor(Fs/400),hi=Math.min(L-2,Math.floor(Fs/60)),R=[];
-  for(let l=lo;l<=hi+1;l++){let r=0;for(let i=0;i+l<L;i++)r+=seg[i]*seg[i+l];R[l]=r}
-  let bl=0,bv=0;for(let l=lo+1;l<=hi;l++)if(R[l]>R[l-1]&&R[l]>=R[l+1]&&R[l]>bv){bv=R[l];bl=l}
-  const pitch=r0>0&&bl&&bv/r0>0.3?Fs/bl:0;
-  return{buf,x,Fs,N,L,b,spec,belgi:belgi.map(v=>v/jami),en:en/L,zcr:zc/(L-1),pitch};
-}
 
-/* ---- chizish ---- */
-function draw(k){
-  const a=S[k];
-  let c=$("w"+k),g=c.getContext("2d"),W=c.width,Hh=c.height;
-  g.clearRect(0,0,W,Hh);
-  let mx=1e-9;for(let i=0;i<a.N;i+=Math.max(1,a.N>>12))mx=Math.max(mx,Math.abs(a.x[i]));
-  const step=a.N/W,mid=Hh/2,sx=Hh/2*0.9/mx,s0=a.b/step,s1=(a.b+a.L)/step;
-  g.strokeStyle=css("--bd");g.beginPath();g.moveTo(0,mid);g.lineTo(W,mid);g.stroke();
-  for(let px=0;px<W;px++){
-    let lo=1,hi=-1;const i0=Math.floor(px*step),i1=Math.min(a.N,Math.floor((px+1)*step)+1);
-    for(let i=i0;i<i1;i++){const v=a.x[i];if(v<lo)lo=v;if(v>hi)hi=v}
-    if(hi<lo)continue;
-    g.strokeStyle=(px>=s0&&px<=s1)?css("--red"):css("--c1");
-    g.lineWidth=(px>=s0&&px<=s1)?2:1;
-    g.beginPath();g.moveTo(px+.5,mid-hi*sx);g.lineTo(px+.5,mid-lo*sx-0.5);g.stroke();
+  for (let i = 0; i < total; i++) {
+    const p = i * 4;
+    const r = rawPixelData[p];
+    const g = rawPixelData[p + 1];
+    const b = rawPixelData[p + 2];
+
+    const hv = Math.round(hsvData[i * 3] * 255);
+    const sv = Math.round(hsvData[i * 3 + 1] * 255);
+    const vv = Math.round(hsvData[i * 3 + 2] * 255);
+
+    const yv = Math.round(Math.min(1, Math.max(0, ycbcrData[i * 3])) * 255);
+    const cbv = Math.round(Math.min(1, Math.max(0, ycbcrData[i * 3 + 1])) * 255);
+    const crv = Math.round(Math.min(1, Math.max(0, ycbcrData[i * 3 + 2])) * 255);
+
+    // R
+    if (isTinted) { imageDatas.R.data[p] = r; imageDatas.R.data[p+1] = 0; imageDatas.R.data[p+2] = 0; }
+    else { imageDatas.R.data[p] = r; imageDatas.R.data[p+1] = r; imageDatas.R.data[p+2] = r; }
+    imageDatas.R.data[p+3] = 255;
+
+    // G
+    if (isTinted) { imageDatas.G.data[p] = 0; imageDatas.G.data[p+1] = g; imageDatas.G.data[p+2] = 0; }
+    else { imageDatas.G.data[p] = g; imageDatas.G.data[p+1] = g; imageDatas.G.data[p+2] = g; }
+    imageDatas.G.data[p+3] = 255;
+
+    // B
+    if (isTinted) { imageDatas.B.data[p] = 0; imageDatas.B.data[p+1] = 0; imageDatas.B.data[p+2] = b; }
+    else { imageDatas.B.data[p] = b; imageDatas.B.data[p+1] = b; imageDatas.B.data[p+2] = b; }
+    imageDatas.B.data[p+3] = 255;
+
+    // H
+    if (isTinted) {
+      const [tr, tg, tb] = hsvToRgb(hsvData[i * 3], 1.0, 1.0);
+      imageDatas.H.data[p] = Math.round(tr * 255);
+      imageDatas.H.data[p+1] = Math.round(tg * 255);
+      imageDatas.H.data[p+2] = Math.round(tb * 255);
+    } else {
+      imageDatas.H.data[p] = hv; imageDatas.H.data[p+1] = hv; imageDatas.H.data[p+2] = hv;
+    }
+    imageDatas.H.data[p+3] = 255;
+
+    // S
+    imageDatas.S.data[p] = sv; imageDatas.S.data[p+1] = sv; imageDatas.S.data[p+2] = sv; imageDatas.S.data[p+3] = 255;
+
+    // V
+    imageDatas.V.data[p] = vv; imageDatas.V.data[p+1] = vv; imageDatas.V.data[p+2] = vv; imageDatas.V.data[p+3] = 255;
+
+    // Y
+    imageDatas.Y.data[p] = yv; imageDatas.Y.data[p+1] = yv; imageDatas.Y.data[p+2] = yv; imageDatas.Y.data[p+3] = 255;
+
+    // Cb
+    if (isTinted) {
+      imageDatas.Cb.data[p] = 0; imageDatas.Cb.data[p+1] = 128; imageDatas.Cb.data[p+2] = cbv;
+    } else {
+      imageDatas.Cb.data[p] = cbv; imageDatas.Cb.data[p+1] = cbv; imageDatas.Cb.data[p+2] = cbv;
+    }
+    imageDatas.Cb.data[p+3] = 255;
+
+    // Cr
+    if (isTinted) {
+      imageDatas.Cr.data[p] = crv; imageDatas.Cr.data[p+1] = 128; imageDatas.Cr.data[p+2] = 0;
+    } else {
+      imageDatas.Cr.data[p] = crv; imageDatas.Cr.data[p+1] = crv; imageDatas.Cr.data[p+2] = crv;
+    }
+    imageDatas.Cr.data[p+3] = 255;
   }
-  g.lineWidth=1;g.fillStyle=css("--mut");g.font="12px system-ui";
-  g.fillText("Vaqt: 0 – "+(a.N/a.Fs).toFixed(1)+" s",6,14);
-  c=$("s"+k);g=c.getContext("2d");W=c.width;Hh=c.height;g.clearRect(0,0,W,Hh);
-  let pm=1e-12;const pts=[];
-  for(let q=0;q<a.spec.length;q++){const f=q*a.Fs/a.L;if(f<4000){pts.push([f,a.spec[q]]);pm=Math.max(pm,a.spec[q])}}
-  g.strokeStyle=css("--red");g.lineWidth=1.5;g.beginPath();
-  pts.forEach(([f,v],i)=>{const X=f/4000*W,Y=Hh-18-v/pm*(Hh-34);i?g.lineTo(X,Y):g.moveTo(X,Y)});g.stroke();
-  g.fillStyle=css("--mut");g.fillText("0",4,Hh-4);g.fillText("2000",W/2-12,Hh-4);g.fillText("4000 Hz",W-48,Hh-4);
-  g.fillText("Nisbiy amplituda (FFT)",6,14);
-}
-function drawBars(){
-  const c=$("bars"),g=c.getContext("2d"),W=c.width,H=c.height;g.clearRect(0,0,W,H);
-  const cols=[css("--c1"),css("--c2"),css("--c3"),"#2aa876"],gw=(W-40)/8;
-  let mx=0.05;S.forEach(a=>a&&a.belgi.forEach(v=>mx=Math.max(mx,v)));
-  g.font="12px system-ui";g.fillStyle=css("--mut");
-  for(let j=0;j<8;j++){
-    S.forEach((a,k)=>{if(!a)return;const h=a.belgi[j]/mx*(H-48);g.fillStyle=cols[k];g.fillRect(30+j*gw+k*(gw-8)/4+3,H-24-h,(gw-12)/4,h)});
-    g.fillStyle=css("--mut");g.fillText(j*500+"–"+(j+1)*500,30+j*gw+2,H-8);
+
+  for (const k in canvases) {
+    contexts[k].putImageData(imageDatas[k], 0, 0);
   }
-  g.fillText("ulush",2,12);
 }
 
-/* ---- qo‘shimcha funksiyalar ---- */
-function fft(re,im){const n=re.length;
-  for(let i=1,j=0;i<n;i++){let bit=n>>1;for(;j&bit;bit>>=1)j^=bit;j^=bit;if(i<j){[re[i],re[j]]=[re[j],re[i]];[im[i],im[j]]=[im[j],im[i]]}}
-  for(let len=2;len<=n;len<<=1){const a=-2*Math.PI/len;for(let i=0;i<n;i+=len)for(let j=0;j<len/2;j++){const c=Math.cos(a*j),s=Math.sin(a*j),u=i+j,v=u+len/2,tr=re[v]*c-im[v]*s,ti=re[v]*s+im[v]*c;re[v]=re[u]-tr;im[v]=im[u]-ti;re[u]+=tr;im[u]+=ti}}}
-function spectro(k){
-  const a=S[k],c=$("g"+k),g=c.getContext("2d"),W=c.width,H=c.height,n=512,x=a.x;
-  g.clearRect(0,0,W,H);
-  const nb=Math.floor(4000*n/a.Fs),T=Math.min(260,Math.floor((a.N-n)/128)+1),hop=(a.N-n)/Math.max(1,T-1),M=[];
-  let mx=1e-12;const re=new Float64Array(n),im=new Float64Array(n);
-  for(let t=0;t<T;t++){const o=Math.floor(t*hop);
-    for(let i=0;i<n;i++){re[i]=x[o+i]*(0.5-0.5*Math.cos(2*Math.PI*i/(n-1)));im[i]=0}
-    fft(re,im);const col=new Float64Array(nb);
-    for(let q=0;q<nb;q++){col[q]=Math.hypot(re[q],im[q]);if(col[q]>mx)mx=col[q]}M.push(col)}
-  const cw=W/T,ch=(H-16)/nb;
-  M.forEach((col,t)=>{for(let q=0;q<nb;q++){const d=Math.max(0,Math.min(1,(20*Math.log10(col[q]/mx+1e-9)+60)/60));
-    g.fillStyle=`hsl(${250-d*210},85%,${12+d*52}%)`;g.fillRect(t*cw,H-16-(q+1)*ch,cw+1,ch+1)}});
-  g.strokeStyle=css("--red");g.lineWidth=1.5;g.strokeRect(a.b/a.N*W,1,a.L/a.N*W,H-18);
-  g.font="12px system-ui";g.fillStyle="#fff";g.fillText("Spektrogramma (0–4000 Hz)",6,14);
-  g.fillStyle=css("--mut");g.fillText("Vaqt: 0 – "+(a.N/a.Fs).toFixed(1)+" s",W-110,H-3);
-}
-function chips(k){const a=S[k];
-  $("ch"+k).innerHTML=`<span>Davomiylik: <b>${(a.N/a.Fs).toFixed(2)} s</b></span><span>Energiya: <b>${a.en.toExponential(2)}</b></span><span>ZCR: <b>${a.zcr.toFixed(3)}</b></span><span>Pitch: <b>${a.pitch?a.pitch.toFixed(0)+" Hz":"aniqlanmadi"}</b></span>`}
-function play(buf){const s=AC().createBufferSource();s.buffer=buf;s.connect(ctx.destination);s.start()}
-NAMES.forEach((_,k)=>{$("play"+k).onclick=()=>S[k]&&play(S[k].buf)});
-const BG={och:["light",""],katak:["light","grid"],toq:["dark",""],grad:["dark","grad"]};
-function setBg(n){const [t,b]=BG[n],r=document.documentElement;
-  r.dataset.theme=t;if(b)r.dataset.bg=b;else delete r.dataset.bg;
-  document.querySelectorAll("#tools button").forEach(x=>x.setAttribute("aria-pressed",x.dataset.b===n));
-  try{localStorage.setItem("fon",n)}catch(e){}
-  S.forEach((a,k)=>{if(a)draw(k)});drawBars()}
-document.querySelectorAll("#tools button").forEach(x=>x.onclick=()=>setBg(x.dataset.b));
-let fon="grad";try{fon=localStorage.getItem("fon")||"grad"}catch(e){}
-setBg(BG[fon]?fon:"grad");
+// Pixel Selection & Inspector
+function selectPixel(x, y) {
+  if (x < 0) x = 0; if (x >= currentWidth) x = currentWidth - 1;
+  if (y < 0) y = 0; if (y >= currentHeight) y = currentHeight - 1;
 
-/* ---- solishtirish ---- */
-function upd(){$("cmp").disabled=!(S[0]&&S[1]&&S[+$("tsel").value])}
-$("tsel").onchange=upd;
-$("cmp").onclick=()=>{
-  const thr=parseFloat($("thr").value);
-  if(!(thr>=0&&thr<=100)){$("res").textContent="Chegara 0 dan 100 gacha bo‘lsin.";return}
-  const s=(a,b)=>100*a.belgi.reduce((t,v,i)=>t+Math.min(v,b.belgi[i]),0);
-  const ti=+$("tsel").value,T=S[ti];if(!T)return;
-  const o1=s(T,S[0]),o2=s(T,S[1]);
-  let t,q,mos=0;
-  if(Math.max(o1,o2)<thr){t=`Natija: mos emas. O‘xshashlik ${thr}% ga yetmadi.`;q="− (mos emas)"}
-  else if(Math.abs(o1-o2)<0.1){t="Natija: ikkala namuna deyarli teng. Namuna tanlanmadi.";q="− (teng)"}
-  else{mos=o1>o2?1:2;t=`Natija: sinov ${mos}-namunaga yaqin (${Math.max(o1,o2).toFixed(1)}%).`;q=`+ (${mos}-namuna eshitildi)`}
-  $("res").innerHTML=`Sinov va 1-namuna: <b>${o1.toFixed(1)}%</b><br>Sinov va 2-namuna: <b>${o2.toFixed(1)}%</b><br>${t}`;
-  if(mos){const src=AC().createBufferSource();src.buffer=S[mos-1].buf;src.connect(ctx.destination);src.start()}
-  rows.push([NAMES[ti],thr+"%",o1.toFixed(1),o2.toFixed(1),q]);renderRows();
-};
-function renderRows(){
-  $("tb").innerHTML=rows.length?rows.map(r=>"<tr>"+r.map(v=>`<td>${v}</td>`).join("")+"</tr>").join(""):'<tr><td colspan="5">Hozircha natija yo‘q.</td></tr>';
+  selectedX = x;
+  selectedY = y;
+
+  const idx = (y * currentWidth + x) * 4;
+  const r255 = rawPixelData[idx];
+  const g255 = rawPixelData[idx + 1];
+  const b255 = rawPixelData[idx + 2];
+
+  const r = (r255 / 255.0);
+  const g = (g255 / 255.0);
+  const b = (b255 / 255.0);
+
+  const pIdx = y * currentWidth + x;
+  const h = hsvData[pIdx * 3];
+  const s = hsvData[pIdx * 3 + 1];
+  const v = hsvData[pIdx * 3 + 2];
+
+  const y_c = ycbcrData[pIdx * 3];
+  const cb = ycbcrData[pIdx * 3 + 1];
+  const cr = ycbcrData[pIdx * 3 + 2];
+
+  const hex = "#" + [r255, g255, b255].map(v => v.toString(16).padStart(2, '0')).join('').toUpperCase();
+
+  // Update UI
+  document.getElementById("colorSwatch").style.backgroundColor = hex;
+  document.getElementById("pixelCoordText").innerText = `Qator: ${y + 1}, Ustun: ${x + 1} (${x}, ${y})`;
+  document.getElementById("pixelHexText").innerText = `HEX: ${hex}`;
+
+  document.getElementById("valR").innerText = r.toFixed(4);
+  document.getElementById("valG").innerText = g.toFixed(4);
+  document.getElementById("valB").innerText = b.toFixed(4);
+
+  document.getElementById("valH").innerText = h.toFixed(4);
+  document.getElementById("valS").innerText = s.toFixed(4);
+  document.getElementById("valV").innerText = v.toFixed(4);
+
+  document.getElementById("valY").innerText = y_c.toFixed(4);
+  document.getElementById("valCb").innerText = cb.toFixed(4);
+  document.getElementById("valCr").innerText = cr.toFixed(4);
+
+  document.getElementById("valR255").innerText = r255;
+  document.getElementById("valG255").innerText = g255;
+  document.getElementById("valB255").innerText = b255;
+
+  // Move crosshair
+  const canvas = document.getElementById("sourceCanvas");
+  const rect = canvas.getBoundingClientRect();
+  const scaleX = rect.width / currentWidth;
+  const scaleY = rect.height / currentHeight;
+  const crosshair = document.getElementById("crosshair");
+  crosshair.style.display = "block";
+  crosshair.style.left = `${(x * scaleX) + canvas.offsetLeft}px`;
+  crosshair.style.top = `${(y * scaleY) + canvas.offsetTop}px`;
 }
-$("clr").onclick=()=>{rows=[];renderRows()};
-$("csv").onclick=()=>{if(!rows.length)return;
-  const t="Sinov yozuvi,Chegara,1 bilan %,2 bilan %,Qaror\n"+rows.map(r=>r.join(",")).join("\n");
-  const u=URL.createObjectURL(new Blob(["\ufeff"+t],{type:"text/csv"})),a=document.createElement("a");
-  a.href=u;a.download="natijalar.csv";a.click();URL.revokeObjectURL(u)};
+
+function selectCenterPixel() {
+  if (currentWidth && currentHeight) {
+    selectPixel(Math.floor(currentWidth / 2), Math.floor(currentHeight / 2));
+  }
+}
+
+// Canvas Click / Mouse Interaction
+const srcCanvas = document.getElementById("sourceCanvas");
+srcCanvas.addEventListener("click", (e) => {
+  const rect = srcCanvas.getBoundingClientRect();
+  const scaleX = currentWidth / rect.width;
+  const scaleY = currentHeight / rect.height;
+  const x = Math.floor((e.clientX - rect.left) * scaleX);
+  const y = Math.floor((e.clientY - rect.top) * scaleY);
+  selectPixel(x, y);
+});
+
+// Saturation Tab
+function updateSaturation(factor) {
+  document.getElementById("satValueText").innerText = factor.toFixed(2) + "x";
+  if (!rawPixelData) return;
+
+  const w = currentWidth, h = currentHeight;
+  const total = w * h;
+
+  const srcCompare = document.getElementById("compareSourceCanvas");
+  srcCompare.width = w; srcCompare.height = h;
+  srcCompare.getContext("2d").putImageData(new ImageData(rawPixelData, w, h), 0, 0);
+
+  const modCompare = document.getElementById("compareModifiedCanvas");
+  modCompare.width = w; modCompare.height = h;
+  const modCtx = modCompare.getContext("2d");
+  const modData = modCtx.createImageData(w, h);
+
+  for (let i = 0; i < total; i++) {
+    const h_val = hsvData[i * 3];
+    const s_val = Math.min(1.0, Math.max(0.0, hsvData[i * 3 + 1] * factor));
+    const v_val = hsvData[i * 3 + 2];
+
+    const [r, g, b] = hsvToRgb(h_val, s_val, v_val);
+    const p = i * 4;
+    modData.data[p] = Math.round(r * 255);
+    modData.data[p + 1] = Math.round(g * 255);
+    modData.data[p + 2] = Math.round(b * 255);
+    modData.data[p + 3] = 255;
+  }
+  modCtx.putImageData(modData, 0, 0);
+}
+
+function setSaturationPreset(factor) {
+  document.getElementById("satSlider").value = factor;
+  updateSaturation(factor);
+}
+
+function downloadModifiedImage() {
+  const canvas = document.getElementById("compareModifiedCanvas");
+  const link = document.createElement("a");
+  link.download = `tasvir_toyinganlik_${document.getElementById("satSlider").value}x.png`;
+  link.href = canvas.toDataURL("image/png");
+  link.click();
+}
+
+// Histograms
+function renderHistogram() {
+  const histCanvas = document.getElementById("histCanvas");
+  const ctx = histCanvas.getContext("2d");
+  const W = histCanvas.width, H = histCanvas.height;
+  ctx.clearRect(0, 0, W, H);
+
+  if (!rawPixelData) return;
+  const histR = new Array(256).fill(0);
+  const histG = new Array(256).fill(0);
+  const histB = new Array(256).fill(0);
+  const total = currentWidth * currentHeight;
+
+  for (let i = 0; i < total; i++) {
+    histR[rawPixelData[i * 4]]++;
+    histG[rawPixelData[i * 4 + 1]]++;
+    histB[rawPixelData[i * 4 + 2]]++;
+  }
+
+  let maxCount = Math.max(...histR, ...histG, ...histB);
+  if (maxCount === 0) maxCount = 1;
+
+  function drawChannelHist(arr, color) {
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    for (let i = 0; i < 256; i++) {
+      const x = (i / 255) * (W - 10) + 5;
+      const y = H - 5 - (arr[i] / maxCount) * (H - 15);
+      if (i === 0) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+  }
+
+  drawChannelHist(histR, "#ef4444");
+  drawChannelHist(histG, "#10b981");
+  drawChannelHist(histB, "#3b82f6");
+}
+
+// Sparkle Love Animation Engine (From tasvir/main.py)
+let sparklePoints = [];
+let drawnSparkleIndex = 0;
+let sparkleFrame = 0;
+const SPARKLE_COLORS = ["#FFA5CD", "#CDA5FF", "#91D2FF", "#FFD7AF", "#FFBEE1"];
+
+function initSparkle() {
+  const canvas = document.getElementById("sparkleCanvas");
+  const ctx = canvas.getContext("2d");
+  ctx.fillStyle = "#08050F";
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+  sparklePoints = [];
+  drawnSparkleIndex = 0;
+  sparkleFrame = 0;
+
+  // Simple Sobel edge detection on current source
+  if (!rawPixelData) return;
+  const w = currentWidth, h = currentHeight;
+  const gray = new Float32Array(w * h);
+  for (let i = 0; i < w * h; i++) {
+    gray[i] = 0.299 * rawPixelData[i*4] + 0.587 * rawPixelData[i*4+1] + 0.114 * rawPixelData[i*4+2];
+  }
+
+  const scale = Math.min((canvas.width - 80) / w, (canvas.height - 120) / h);
+  const ox = (canvas.width - w * scale) / 2;
+  const oy = 60 + (canvas.height - 120 - h * scale) / 2;
+
+  // Edge sampling
+  for (let y = 1; y < h - 1; y += 2) {
+    for (let x = 1; x < w - 1; x += 2) {
+      const gx = -gray[(y-1)*w + (x-1)] + gray[(y-1)*w + (x+1)]
+                 -2*gray[y*w + (x-1)] + 2*gray[y*w + (x+1)]
+                 -gray[(y+1)*w + (x-1)] + gray[(y+1)*w + (x+1)];
+      const gy = -gray[(y-1)*w + (x-1)] - 2*gray[(y-1)*w + x] - gray[(y-1)*w + (x+1)]
+                 +gray[(y+1)*w + (x-1)] + 2*gray[(y+1)*w + x] + gray[(y+1)*w + (x+1)];
+      const mag = Math.hypot(gx, gy);
+      if (mag > 70) {
+        sparklePoints.push({
+          x: x * scale + ox,
+          y: y * scale + oy,
+          color: SPARKLE_COLORS[Math.floor(Math.random() * SPARKLE_COLORS.length)],
+          size: Math.random() * 2.5 + 1.5
+        });
+      }
+    }
+  }
+
+  // Shuffle points
+  for (let i = sparklePoints.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [sparklePoints[i], sparklePoints[j]] = [sparklePoints[j], sparklePoints[i]];
+  }
+}
+
+function drawSparkleStar(ctx, x, y, color, size) {
+  ctx.save();
+  ctx.strokeStyle = color;
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.moveTo(x - size, y); ctx.lineTo(x + size, y);
+  ctx.moveTo(x, y - size); ctx.lineTo(x, y + size);
+  if (size > 2) {
+    const s = size * 0.5;
+    ctx.moveTo(x - s, y - s); ctx.lineTo(x + s, y + s);
+    ctx.moveTo(x - s, y + s); ctx.lineTo(x + s, y - s);
+  }
+  ctx.stroke();
+
+  ctx.fillStyle = "#ffffff";
+  ctx.beginPath();
+  ctx.arc(x, y, Math.max(1, size / 3), 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+}
+
+function sparkleLoop() {
+  if (!isSparkleRunning) return;
+  const canvas = document.getElementById("sparkleCanvas");
+  const ctx = canvas.getContext("2d");
+
+  const total = sparklePoints.length;
+  const batch = Math.max(10, Math.floor(total / 300));
+  const target = Math.min(total, drawnSparkleIndex + batch);
+
+  for (let i = drawnSparkleIndex; i < target; i++) {
+    const pt = sparklePoints[i];
+    drawSparkleStar(ctx, pt.x, pt.y, pt.color, pt.size);
+  }
+  drawnSparkleIndex = target;
+
+  // Text appearance
+  if (drawnSparkleIndex >= total * 0.7) {
+    ctx.font = "italic 28px Georgia, serif";
+    ctx.fillStyle = "rgba(255, 255, 255, 0.95)";
+    ctx.textAlign = "center";
+    ctx.fillText("May Your Love Never End.", canvas.width / 2, 40);
+  }
+
+  sparkleFrame++;
+  if (drawnSparkleIndex < total) {
+    sparkleAnimId = requestAnimationFrame(sparkleLoop);
+  } else {
+    isSparkleRunning = false;
+    document.getElementById("btnPlaySparkle").innerHTML = '<i class="fa-solid fa-rotate-left"></i> Qayta o\'ynash';
+  }
+}
+
+function toggleSparkleAnimation() {
+  if (isSparkleRunning) {
+    isSparkleRunning = false;
+    cancelAnimationFrame(sparkleAnimId);
+    document.getElementById("btnPlaySparkle").innerHTML = '<i class="fa-solid fa-play"></i> Davom ettirish';
+  } else {
+    if (drawnSparkleIndex >= sparklePoints.length || sparklePoints.length === 0) {
+      initSparkle();
+    }
+    isSparkleRunning = true;
+    document.getElementById("btnPlaySparkle").innerHTML = '<i class="fa-solid fa-pause"></i> To\'xtatish';
+    sparkleLoop();
+  }
+}
+
+function resetSparkleAnimation() {
+  isSparkleRunning = false;
+  cancelAnimationFrame(sparkleAnimId);
+  initSparkle();
+  document.getElementById("btnPlaySparkle").innerHTML = '<i class="fa-solid fa-play"></i> Ishga tushirish';
+}
+
+// Sample Loader & File Upload
+function loadSample(filename, btnElem) {
+  document.querySelectorAll(".control-group .btn").forEach(b => b.classList.remove("btn-active"));
+  if (btnElem) btnElem.classList.add("btn-active");
+  currentImg.onload = processLoadedImage;
+  currentImg.src = filename;
+}
+
+document.getElementById("imageInput").addEventListener("change", function(e) {
+  const file = e.target.files[0];
+  if (file) {
+    const reader = new FileReader();
+    reader.onload = function(evt) {
+      document.querySelectorAll(".control-group .btn").forEach(b => b.classList.remove("btn-active"));
+      currentImg.onload = processLoadedImage;
+      currentImg.src = evt.target.result;
+    };
+    reader.readAsDataURL(file);
+  }
+});
+
+// Theme Switcher
+function setTheme(theme) {
+  document.documentElement.dataset.theme = theme;
+  try { localStorage.setItem("tasvir_theme", theme); } catch(e){}
+}
+const savedTheme = localStorage.getItem("tasvir_theme") || "grad";
+setTheme(savedTheme);
+
+// Tab Switcher
+function switchTab(tabId, btnElem) {
+  document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+  document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
+  btnElem.classList.add("active");
+  document.getElementById(tabId).classList.add("active");
+
+  if (tabId === "tabAnimation" && sparklePoints.length === 0) {
+    initSparkle();
+  }
+}
+
+// FAQ Accordion
+function toggleFaq(headerElem) {
+  const item = headerElem.parentElement;
+  item.classList.toggle("active");
+}
+
+// Initial Kickoff
+window.addEventListener("DOMContentLoaded", () => {
+  loadSample("rasm.jpg", document.querySelector(".control-group .btn-active"));
+});
 </script>
 </body>
 </html>

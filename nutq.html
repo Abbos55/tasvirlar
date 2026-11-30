@@ -1,0 +1,320 @@
+﻿<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Nutq signalini tahlil qilish</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@700;800&display=swap" rel="stylesheet">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+--bg:#f4f6f8;--card:#fff;--tx:#14202b;--mut:#5d6b78;--bd:#d9e0e6;--ac:#0b5cad;--red:#d6372b;--ok:#17803f;--c1:#0b5cad;--c2:#e08a00;--c3:#7a3fb5}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#10161c;--card:#18212a;--tx:#e8eef3;--mut:#93a1ad;--bd:#2c3945;--ac:#5aa6f0;--red:#ff6a5c;--ok:#4cc27d;--c1:#5aa6f0;--c2:#f0a830;--c3:#b88af0}}
+:root[data-theme="dark"]{--bg:#10161c;--card:#18212a;--tx:#e8eef3;--mut:#93a1ad;--bd:#2c3945;--ac:#5aa6f0;--red:#ff6a5c;--ok:#4cc27d;--c1:#5aa6f0;--c2:#f0a830;--c3:#b88af0}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:920px;margin:0 auto;padding:20px 16px 48px}
+h1{font-size:1.6rem;line-height:1.25;margin:8px 0 6px}
+h2{font-size:1.1rem;margin:28px 0 10px}
+h3{font-size:1rem;margin:0}
+p.lead{color:var(--mut);margin:0 0 6px;max-width:68ch}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:14px;margin-bottom:12px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0}
+button,.file{font:inherit;border:1px solid var(--bd);background:var(--card);color:var(--tx);padding:8px 14px;border-radius:8px;cursor:pointer}
+button.main{background:var(--ac);border-color:var(--ac);color:#fff}
+button.rec.on{background:var(--red);border-color:var(--red);color:#fff}
+button:focus-visible,.file:focus-within,input:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
+button:disabled{opacity:.45;cursor:not-allowed}
+.file input{position:absolute;opacity:0;width:1px;height:1px}
+.file{position:relative;display:inline-block}
+canvas{width:100%;height:auto;display:block;border-radius:6px;background:var(--bg)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media (max-width:640px){.grid{grid-template-columns:1fr}}
+.st{color:var(--mut);font-size:.9rem;min-height:1.4em;margin:6px 0 0}
+.st.err{color:var(--red)}
+input[type=number]{font:inherit;width:84px;padding:7px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx)}
+.res{font-size:1.05rem;margin:8px 0 0}
+.res b{color:var(--ok)}
+.tw{overflow-x:auto}
+table{border-collapse:collapse;width:100%;min-width:520px}
+th,td{border:1px solid var(--bd);padding:7px 10px;text-align:left}
+th{background:var(--bg);font-weight:600}
+.lg{display:flex;gap:14px;flex-wrap:wrap;font-size:.9rem;color:var(--mut);margin-top:6px}
+.lg i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+/* ---- dizayn ---- */
+body{background:#eef1f6}
+.hero{background:#12233f;color:#f2f5fa;padding:36px 16px 0}
+.hw{max-width:920px;margin:0 auto}
+.hero h1{font-family:"Bricolage Grotesque",system-ui,sans-serif;font-weight:800;font-size:clamp(1.9rem,6vw,3rem);line-height:1.1;letter-spacing:-.02em;margin:0 0 10px;color:#fff}
+.hero .sub{margin:0 0 20px;max-width:52ch;color:#b8c4d6;font-size:1.05rem}
+.hero svg{display:block;width:100%;height:72px}
+.wave{fill:none;stroke:#ffb23e;stroke-width:2.2;vector-effect:non-scaling-stroke;stroke-linecap:round}
+main{padding-top:8px}
+h2{font-family:"Bricolage Grotesque",system-ui,sans-serif;font-size:1.3rem;letter-spacing:-.01em;border-left:4px solid var(--ac);padding-left:10px;margin:30px 0 12px}
+.card{box-shadow:0 1px 2px rgba(10,30,60,.06)}
+#slots .card{border-left:5px solid var(--c1)}
+#slots .card:nth-child(2){border-left-color:var(--c2)}
+#slots .card:nth-child(3){border-left-color:var(--c3)}
+#slots .card:nth-child(4){border-left-color:#2aa876}
+select{font:inherit;padding:7px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx)}
+button{transition:filter .15s,transform .1s}
+button:hover:not(:disabled),.file:hover{filter:brightness(1.07)}
+button:active:not(:disabled){transform:translateY(1px)}
+button.main{font-weight:600;padding:9px 20px}
+button.rec{border-radius:999px;border-color:var(--red);color:var(--red)}
+button.rec.on{color:#fff}
+#res{border-left:4px solid var(--ok);padding-left:12px}
+tbody tr:nth-child(even){background:var(--bg)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) body{background:#0c1219}:root:not([data-theme="light"]) .hero{background:#0a1424}}
+/* ---- fon va qo‘shimcha ---- */
+:root[data-theme="dark"] body{background:#0c1219}
+:root[data-theme="dark"] .hero{background:#0a1424}
+.tools{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 16px}
+.tools button{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.28);color:#fff;padding:5px 12px;font-size:.9rem}
+.tools button[aria-pressed="true"]{background:#ffb23e;border-color:#ffb23e;color:#14202b}
+:root[data-bg="grad"][data-theme] body{background:linear-gradient(135deg,#0f2a4a 0%,#2a1a55 55%,#0f3b3f 100%) fixed;color:#eef3f9}
+:root[data-bg="grad"][data-theme] .card{background:rgba(20,32,52,.72);backdrop-filter:blur(6px)}
+:root[data-bg="grid"][data-theme] body{background:linear-gradient(var(--bd) 1px,transparent 1px) 0 0/28px 28px,linear-gradient(90deg,var(--bd) 1px,transparent 1px) 0 0/28px 28px,var(--bg)}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 0}
+.chips span{background:var(--bg);border:1px solid var(--bd);border-radius:999px;padding:3px 10px;font-size:.88rem}
+.chips b{font-weight:600}
+</style>
+</head>
+<body>
+<header class="hero"><div class="hw">
+<h1>Nutq signalini tahlil qilish</h1>
+<p class="sub">Ovozingizni yozing, spektrini ko‘ring va namunalar bilan solishtiring.</p>
+<div class="tools" id="tools"><button data-b="och">Och fon</button><button data-b="katak">Katak</button><button data-b="toq">To‘q fon</button><button data-b="grad">Gradient</button></div>
+<svg viewBox="0 0 300 70" preserveAspectRatio="none" aria-hidden="true"><rect x="118" y="0" width="44" height="70" fill="#ffb23e" opacity=".18"/><path class="wave" d="M0 35 q5 -6 10 0 t10 0 t10 0 q8 -18 16 0 t16 0 t16 0 t16 0 q10 -30 20 0 t20 0 t20 0 t20 0 t20 0 q8 -22 16 0 t16 0 t16 0 t16 0 q6 -10 12 0 t12 0 t12 0 t12 0 q5 -4 10 0 t10 0 t10 0 H300"/></svg>
+</div></header>
+<main>
+<p class="lead">Ikkita namuna va ikkita sinov (Sinov 1, Sinov 2) ovozini mikrofon orqali yozing (yoki audiofayl yuklang). Dastur yozuv o‘rtasidan 0,1 soniyalik bo‘lakni ajratadi, FFT spektrini hisoblaydi, 0–4000 Hz ni 500 Hz li 8 ta sohaga bo‘lib energiya ulushlarini solishtiradi.</p>
+
+<h2>1. Yozuvlar</h2>
+<div id="slots"></div>
+
+<h2>2. Chastota sohalari bo‘yicha energiya ulushi</h2>
+<div class="card">
+  <canvas id="bars" width="800" height="240" aria-label="Sohalar bo‘yicha energiya ulushi"></canvas>
+  <div class="lg"><span><i style="background:var(--c1)"></i>1-namuna</span><span><i style="background:var(--c2)"></i>2-namuna</span><span><i style="background:var(--c3)"></i>Sinov 1</span><span><i style="background:#2aa876"></i>Sinov 2</span></div>
+</div>
+
+<h2>3. O‘xshashlikni tekshirish</h2>
+<div class="card">
+  <div class="row">
+    <label for="tsel">Sinov yozuvi</label>
+    <select id="tsel"><option value="2">Sinov 1</option><option value="3">Sinov 2</option></select>
+    <label for="thr">Chegara, %</label>
+    <input id="thr" type="number" min="0" max="100" value="80">
+    <button class="main" id="cmp" disabled>Solishtirish</button>
+  </div>
+  <p class="res" id="res">Namunalar va tanlangan sinov yozuvi tayyor bo‘lgach, “Solishtirish” tugmasini bosing.</p>
+</div>
+
+<h2>4. Hisobot jadvali</h2>
+<div class="card">
+  <div class="tw"><table>
+    <thead><tr><th>Sinov yozuvi</th><th>Chegara</th><th>1 bilan, %</th><th>2 bilan, %</th><th>Qaror / eshitilgan fayl</th></tr></thead>
+    <tbody id="tb"><tr><td colspan="5">Hozircha natija yo‘q.</td></tr></tbody>
+  </table></div>
+  <div class="row"><button id="csv">CSV yuklab olish</button><button id="clr">Jadvalni tozalash</button></div>
+</div>
+</main>
+
+<script>
+const NAMES=["1-namuna","2-namuna","Sinov 1","Sinov 2"];
+const S=[null,null,null,null];
+let ctx=null,rec=null,rows=[];
+const $=id=>document.getElementById(id);
+const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+function AC(){if(!ctx)ctx=new(window.AudioContext||window.webkitAudioContext)();if(ctx.state==="suspended")ctx.resume();return ctx}
+
+/* ---- interfeys ---- */
+$("slots").innerHTML=NAMES.map((n,k)=>`
+<div class="card">
+  <h3>${n}</h3>
+  <div class="row">
+    <button class="rec" id="rec${k}">● Yozishni boshlash</button>
+    <button id="play${k}" disabled>▶ Eshitish</button>
+    <label class="file">Fayl yuklash<input type="file" accept="audio/*" id="file${k}"></label>
+  </div>
+  <div class="grid">
+    <canvas id="w${k}" width="520" height="130" aria-label="${n} vaqt grafigi"></canvas>
+    <canvas id="s${k}" width="520" height="130" aria-label="${n} chastota spektri"></canvas>
+  </div>
+  <canvas id="g${k}" width="1040" height="150" style="margin-top:10px" aria-label="${n} spektrogramma"></canvas>
+  <div class="chips" id="ch${k}"></div>
+  <p class="st" id="st${k}">Yozuv yo‘q. Tugmani bosing va darhol “aaa” deb ayting: yozuv 1 soniyadan keyin o‘zi to‘xtaydi.</p>
+</div>`).join("");
+NAMES.forEach((_,k)=>{
+  $("rec"+k).onclick=()=>toggleRec(k);
+  $("file"+k).onchange=async e=>{const f=e.target.files[0];if(f)load(k,await f.arrayBuffer())};
+  empty(k);
+});
+function status(k,t,err){const e=$("st"+k);e.textContent=t;e.className="st"+(err?" err":"")}
+function empty(k){["w","s","g"].forEach(p=>{const c=$(p+k),g=c.getContext("2d");g.clearRect(0,0,c.width,c.height)});$("ch"+k).innerHTML="";$("play"+k).disabled=true}
+
+/* ---- yozish ---- */
+async function toggleRec(k){
+  if(rec&&rec.k===k){rec.mr.stop();return}
+  if(rec)return;
+  AC();
+  let stream;
+  try{stream=await navigator.mediaDevices.getUserMedia({audio:true})}
+  catch(e){status(k,"Mikrofon ishlamadi: ruxsat berilmagan yoki bu muhitda mikrofon yopiq. Audiofayl yuklang yoki sahifani to‘g‘ridan-to‘g‘ri brauzer oynasida oching.",true);return}
+  const chunks=[],mr=new MediaRecorder(stream),btn=$("rec"+k);
+  mr.ondataavailable=e=>e.data.size&&chunks.push(e.data);
+  mr.onstop=async()=>{
+    stream.getTracks().forEach(t=>t.stop());clearTimeout(rec.tm);rec=null;
+    btn.classList.remove("on");btn.textContent="● Qayta yozish";
+    document.querySelectorAll(".rec").forEach(b=>b.disabled=false);
+    status(k,"Tahlil qilinmoqda…");
+    load(k,await new Blob(chunks,{type:mr.mimeType}).arrayBuffer());
+  };
+  mr.start();
+  rec={k,mr,tm:setTimeout(()=>mr.state==="recording"&&mr.stop(),1000)};
+  btn.classList.add("on");btn.textContent="■ Yozilmoqda… (1 s)";
+  document.querySelectorAll(".rec").forEach(b=>{if(b!==btn)b.disabled=true});
+  status(k,"1 soniya yoziladi… hozir “aaa” deb ayting.");
+}
+
+/* ---- tahlil ---- */
+async function load(k,ab){
+  try{
+    const buf=await AC().decodeAudioData(ab);
+    S[k]=analyze(buf);
+    draw(k);spectro(k);chips(k);drawBars();$("play"+k).disabled=false;
+    status(k,`Tayyor: ${(buf.length/buf.sampleRate).toFixed(2)} s, ${buf.sampleRate} Hz. Qizil qism — tahlil uchun ajratilgan 0,1 s.`);
+  }catch(e){
+    S[k]=null;empty(k);drawBars();
+    status(k,e&&e.message&&!/decode/i.test(e.message)?e.message:"Audioni o‘qib bo‘lmadi. Boshqa yozuv yoki fayl sinab ko‘ring.",true);
+  }
+  upd();
+}
+function analyze(buf){
+  const x=buf.getChannelData(0),Fs=buf.sampleRate,N=x.length,L=Math.round(0.1*Fs);
+  if(N<L)throw new Error("Yozuv kamida 0,1 soniya bo‘lishi kerak.");
+  if(Fs<8000)throw new Error("Diskretlash chastotasi kamida 8000 Hz bo‘lsin.");
+  const b=Math.floor((N-L)/2);
+  let m=0;for(let i=0;i<L;i++)m+=x[b+i];m/=L;
+  const seg=new Float64Array(L);for(let i=0;i<L;i++)seg[i]=x[b+i]-m;
+  const H=Math.floor(L/2)+1,tc=new Float64Array(L),ts=new Float64Array(L);
+  for(let i=0;i<L;i++){tc[i]=Math.cos(2*Math.PI*i/L);ts[i]=Math.sin(2*Math.PI*i/L)}
+  const spec=new Float64Array(H);
+  for(let q=0;q<H;q++){let re=0,im=0,id=0;
+    for(let n=0;n<L;n++){re+=seg[n]*tc[id];im-=seg[n]*ts[id];id+=q;if(id>=L)id-=L}
+    spec[q]=Math.hypot(re,im)}
+  const belgi=new Array(8).fill(0);
+  for(let q=0;q<H;q++){const f=q*Fs/L,j=Math.floor(f/500);if(j<8)belgi[j]+=spec[q]*spec[q]}
+  const jami=belgi.reduce((a,v)=>a+v,0);
+  if(!(jami>0))throw new Error("Tanlangan bo‘lakda tovush yo‘q. Yozuvni tekshiring.");
+  let en=0,zc=0;for(let i=0;i<L;i++){en+=seg[i]*seg[i];if(i&&seg[i-1]*seg[i]<0)zc++}
+  const r0=en,lo=Math.floor(Fs/400),hi=Math.min(L-2,Math.floor(Fs/60)),R=[];
+  for(let l=lo;l<=hi+1;l++){let r=0;for(let i=0;i+l<L;i++)r+=seg[i]*seg[i+l];R[l]=r}
+  let bl=0,bv=0;for(let l=lo+1;l<=hi;l++)if(R[l]>R[l-1]&&R[l]>=R[l+1]&&R[l]>bv){bv=R[l];bl=l}
+  const pitch=r0>0&&bl&&bv/r0>0.3?Fs/bl:0;
+  return{buf,x,Fs,N,L,b,spec,belgi:belgi.map(v=>v/jami),en:en/L,zcr:zc/(L-1),pitch};
+}
+
+/* ---- chizish ---- */
+function draw(k){
+  const a=S[k];
+  let c=$("w"+k),g=c.getContext("2d"),W=c.width,Hh=c.height;
+  g.clearRect(0,0,W,Hh);
+  let mx=1e-9;for(let i=0;i<a.N;i+=Math.max(1,a.N>>12))mx=Math.max(mx,Math.abs(a.x[i]));
+  const step=a.N/W,mid=Hh/2,sx=Hh/2*0.9/mx,s0=a.b/step,s1=(a.b+a.L)/step;
+  g.strokeStyle=css("--bd");g.beginPath();g.moveTo(0,mid);g.lineTo(W,mid);g.stroke();
+  for(let px=0;px<W;px++){
+    let lo=1,hi=-1;const i0=Math.floor(px*step),i1=Math.min(a.N,Math.floor((px+1)*step)+1);
+    for(let i=i0;i<i1;i++){const v=a.x[i];if(v<lo)lo=v;if(v>hi)hi=v}
+    if(hi<lo)continue;
+    g.strokeStyle=(px>=s0&&px<=s1)?css("--red"):css("--c1");
+    g.lineWidth=(px>=s0&&px<=s1)?2:1;
+    g.beginPath();g.moveTo(px+.5,mid-hi*sx);g.lineTo(px+.5,mid-lo*sx-0.5);g.stroke();
+  }
+  g.lineWidth=1;g.fillStyle=css("--mut");g.font="12px system-ui";
+  g.fillText("Vaqt: 0 – "+(a.N/a.Fs).toFixed(1)+" s",6,14);
+  c=$("s"+k);g=c.getContext("2d");W=c.width;Hh=c.height;g.clearRect(0,0,W,Hh);
+  let pm=1e-12;const pts=[];
+  for(let q=0;q<a.spec.length;q++){const f=q*a.Fs/a.L;if(f<4000){pts.push([f,a.spec[q]]);pm=Math.max(pm,a.spec[q])}}
+  g.strokeStyle=css("--red");g.lineWidth=1.5;g.beginPath();
+  pts.forEach(([f,v],i)=>{const X=f/4000*W,Y=Hh-18-v/pm*(Hh-34);i?g.lineTo(X,Y):g.moveTo(X,Y)});g.stroke();
+  g.fillStyle=css("--mut");g.fillText("0",4,Hh-4);g.fillText("2000",W/2-12,Hh-4);g.fillText("4000 Hz",W-48,Hh-4);
+  g.fillText("Nisbiy amplituda (FFT)",6,14);
+}
+function drawBars(){
+  const c=$("bars"),g=c.getContext("2d"),W=c.width,H=c.height;g.clearRect(0,0,W,H);
+  const cols=[css("--c1"),css("--c2"),css("--c3"),"#2aa876"],gw=(W-40)/8;
+  let mx=0.05;S.forEach(a=>a&&a.belgi.forEach(v=>mx=Math.max(mx,v)));
+  g.font="12px system-ui";g.fillStyle=css("--mut");
+  for(let j=0;j<8;j++){
+    S.forEach((a,k)=>{if(!a)return;const h=a.belgi[j]/mx*(H-48);g.fillStyle=cols[k];g.fillRect(30+j*gw+k*(gw-8)/4+3,H-24-h,(gw-12)/4,h)});
+    g.fillStyle=css("--mut");g.fillText(j*500+"–"+(j+1)*500,30+j*gw+2,H-8);
+  }
+  g.fillText("ulush",2,12);
+}
+
+/* ---- qo‘shimcha funksiyalar ---- */
+function fft(re,im){const n=re.length;
+  for(let i=1,j=0;i<n;i++){let bit=n>>1;for(;j&bit;bit>>=1)j^=bit;j^=bit;if(i<j){[re[i],re[j]]=[re[j],re[i]];[im[i],im[j]]=[im[j],im[i]]}}
+  for(let len=2;len<=n;len<<=1){const a=-2*Math.PI/len;for(let i=0;i<n;i+=len)for(let j=0;j<len/2;j++){const c=Math.cos(a*j),s=Math.sin(a*j),u=i+j,v=u+len/2,tr=re[v]*c-im[v]*s,ti=re[v]*s+im[v]*c;re[v]=re[u]-tr;im[v]=im[u]-ti;re[u]+=tr;im[u]+=ti}}}
+function spectro(k){
+  const a=S[k],c=$("g"+k),g=c.getContext("2d"),W=c.width,H=c.height,n=512,x=a.x;
+  g.clearRect(0,0,W,H);
+  const nb=Math.floor(4000*n/a.Fs),T=Math.min(260,Math.floor((a.N-n)/128)+1),hop=(a.N-n)/Math.max(1,T-1),M=[];
+  let mx=1e-12;const re=new Float64Array(n),im=new Float64Array(n);
+  for(let t=0;t<T;t++){const o=Math.floor(t*hop);
+    for(let i=0;i<n;i++){re[i]=x[o+i]*(0.5-0.5*Math.cos(2*Math.PI*i/(n-1)));im[i]=0}
+    fft(re,im);const col=new Float64Array(nb);
+    for(let q=0;q<nb;q++){col[q]=Math.hypot(re[q],im[q]);if(col[q]>mx)mx=col[q]}M.push(col)}
+  const cw=W/T,ch=(H-16)/nb;
+  M.forEach((col,t)=>{for(let q=0;q<nb;q++){const d=Math.max(0,Math.min(1,(20*Math.log10(col[q]/mx+1e-9)+60)/60));
+    g.fillStyle=`hsl(${250-d*210},85%,${12+d*52}%)`;g.fillRect(t*cw,H-16-(q+1)*ch,cw+1,ch+1)}});
+  g.strokeStyle=css("--red");g.lineWidth=1.5;g.strokeRect(a.b/a.N*W,1,a.L/a.N*W,H-18);
+  g.font="12px system-ui";g.fillStyle="#fff";g.fillText("Spektrogramma (0–4000 Hz)",6,14);
+  g.fillStyle=css("--mut");g.fillText("Vaqt: 0 – "+(a.N/a.Fs).toFixed(1)+" s",W-110,H-3);
+}
+function chips(k){const a=S[k];
+  $("ch"+k).innerHTML=`<span>Davomiylik: <b>${(a.N/a.Fs).toFixed(2)} s</b></span><span>Energiya: <b>${a.en.toExponential(2)}</b></span><span>ZCR: <b>${a.zcr.toFixed(3)}</b></span><span>Pitch: <b>${a.pitch?a.pitch.toFixed(0)+" Hz":"aniqlanmadi"}</b></span>`}
+function play(buf){const s=AC().createBufferSource();s.buffer=buf;s.connect(ctx.destination);s.start()}
+NAMES.forEach((_,k)=>{$("play"+k).onclick=()=>S[k]&&play(S[k].buf)});
+const BG={och:["light",""],katak:["light","grid"],toq:["dark",""],grad:["dark","grad"]};
+function setBg(n){const [t,b]=BG[n],r=document.documentElement;
+  r.dataset.theme=t;if(b)r.dataset.bg=b;else delete r.dataset.bg;
+  document.querySelectorAll("#tools button").forEach(x=>x.setAttribute("aria-pressed",x.dataset.b===n));
+  try{localStorage.setItem("fon",n)}catch(e){}
+  S.forEach((a,k)=>{if(a)draw(k)});drawBars()}
+document.querySelectorAll("#tools button").forEach(x=>x.onclick=()=>setBg(x.dataset.b));
+let fon="grad";try{fon=localStorage.getItem("fon")||"grad"}catch(e){}
+setBg(BG[fon]?fon:"grad");
+
+/* ---- solishtirish ---- */
+function upd(){$("cmp").disabled=!(S[0]&&S[1]&&S[+$("tsel").value])}
+$("tsel").onchange=upd;
+$("cmp").onclick=()=>{
+  const thr=parseFloat($("thr").value);
+  if(!(thr>=0&&thr<=100)){$("res").textContent="Chegara 0 dan 100 gacha bo‘lsin.";return}
+  const s=(a,b)=>100*a.belgi.reduce((t,v,i)=>t+Math.min(v,b.belgi[i]),0);
+  const ti=+$("tsel").value,T=S[ti];if(!T)return;
+  const o1=s(T,S[0]),o2=s(T,S[1]);
+  let t,q,mos=0;
+  if(Math.max(o1,o2)<thr){t=`Natija: mos emas. O‘xshashlik ${thr}% ga yetmadi.`;q="− (mos emas)"}
+  else if(Math.abs(o1-o2)<0.1){t="Natija: ikkala namuna deyarli teng. Namuna tanlanmadi.";q="− (teng)"}
+  else{mos=o1>o2?1:2;t=`Natija: sinov ${mos}-namunaga yaqin (${Math.max(o1,o2).toFixed(1)}%).`;q=`+ (${mos}-namuna eshitildi)`}
+  $("res").innerHTML=`Sinov va 1-namuna: <b>${o1.toFixed(1)}%</b><br>Sinov va 2-namuna: <b>${o2.toFixed(1)}%</b><br>${t}`;
+  if(mos){const src=AC().createBufferSource();src.buffer=S[mos-1].buf;src.connect(ctx.destination);src.start()}
+  rows.push([NAMES[ti],thr+"%",o1.toFixed(1),o2.toFixed(1),q]);renderRows();
+};
+function renderRows(){
+  $("tb").innerHTML=rows.length?rows.map(r=>"<tr>"+r.map(v=>`<td>${v}</td>`).join("")+"</tr>").join(""):'<tr><td colspan="5">Hozircha natija yo‘q.</td></tr>';
+}
+$("clr").onclick=()=>{rows=[];renderRows()};
+$("csv").onclick=()=>{if(!rows.length)return;
+  const t="Sinov yozuvi,Chegara,1 bilan %,2 bilan %,Qaror\n"+rows.map(r=>r.join(",")).join("\n");
+  const u=URL.createObjectURL(new Blob(["\ufeff"+t],{type:"text/csv"})),a=document.createElement("a");
+  a.href=u;a.download="natijalar.csv";a.click();URL.revokeObjectURL(u)};
+</script>
+</body>
+</html>
